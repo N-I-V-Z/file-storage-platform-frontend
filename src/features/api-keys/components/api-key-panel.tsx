@@ -4,6 +4,7 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { useEffect, useRef, useState } from "react";
 import { useForm } from "react-hook-form";
+import { Check, Copy } from "lucide-react";
 import { ApiError } from "@/src/lib/http/api-client";
 import { issueApiKey, revokeApiKey } from "../api/api-keys.api";
 import { apiKeyKeys } from "../api/api-keys.keys";
@@ -62,6 +63,7 @@ export function ApiKeyPanel({
   const [issued, setIssued] = useState<IssuedApiKey | null>(null);
   const [formError, setFormError] = useState("");
   const [copyStatus, setCopyStatus] = useState("");
+  const [copiedKeyId, setCopiedKeyId] = useState<string | null>(null);
   const [confirmId, setConfirmId] = useState<string | null>(null);
   const [revokeError, setRevokeError] = useState("");
   const [successMessage, setSuccessMessage] = useState("");
@@ -69,6 +71,16 @@ export function ApiKeyPanel({
   const copyButton = useRef<HTMLButtonElement>(null);
   const successNotice = useRef<HTMLParagraphElement>(null);
   const returnFocusId = useRef<string | null>(null);
+
+  async function copyKeyId(keyId: string) {
+    try {
+      await navigator.clipboard.writeText(keyId);
+      setCopiedKeyId(keyId);
+      window.setTimeout(() => setCopiedKeyId(null), 2000);
+    } catch {
+      setCopiedKeyId(null);
+    }
+  }
   const {
     register,
     handleSubmit,
@@ -361,6 +373,21 @@ export function ApiKeyPanel({
               <div className="key-item-top">
                 <div>
                   <h4>{key.name}</h4>
+                  <div className="masked-key">
+                    <code>fsp_{key.id.slice(0, 8)}…••••</code>
+                    <button
+                      type="button"
+                      onClick={() => void copyKeyId(key.id)}
+                      aria-label={`Sao chép ID khóa ${key.name}`}
+                      title="Chỉ sao chép ID; secret không thể xem lại"
+                    >
+                      {copiedKeyId === key.id ? (
+                        <Check size={14} />
+                      ) : (
+                        <Copy size={14} />
+                      )}
+                    </button>
+                  </div>
                   <span className="key-status" data-status={keyStatus(key)}>
                     {keyStatus(key)}
                   </span>

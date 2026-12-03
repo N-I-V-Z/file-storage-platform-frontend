@@ -233,11 +233,50 @@ export function FileExplorer({
           </div>
         ) : null}
         {page && page.items.length === 0 ? (
-          <p className="files-message">
-            {params.search || params.contentType
-              ? "Không tìm thấy tệp phù hợp."
-              : "Chưa có tệp nào"}
-          </p>
+          params.search || params.contentType ? (
+            <p className="files-message">Không tìm thấy tệp phù hợp.</p>
+          ) : (
+            <div className="files-empty-state">
+              <svg viewBox="0 0 120 96" fill="none" aria-hidden="true">
+                <rect
+                  x="18"
+                  y="24"
+                  width="85"
+                  height="56"
+                  rx="9"
+                  fill="#DBEAFE"
+                />
+                <path
+                  d="M18 35V25c0-5 4-9 9-9h24l9 9h34c5 0 9 4 9 9v10"
+                  fill="#BFDBFE"
+                />
+                <path
+                  d="M17 40c0-5 4-9 9-9h71c6 0 10 5 9 10l-9 38c-1 5-5 8-10 8H29c-5 0-9-3-10-8l-7-30c-1-5 1-9 5-9Z"
+                  fill="#EFF6FF"
+                  stroke="#93C5FD"
+                  strokeWidth="2"
+                />
+                <path
+                  d="M46 58h30"
+                  stroke="#60A5FA"
+                  strokeWidth="3"
+                  strokeLinecap="round"
+                />
+              </svg>
+              <h4>Chưa có tệp nào</h4>
+              <p>
+                Kéo thả tệp vào vùng tải lên hoặc chọn tệp đầu tiên từ máy của
+                bạn.
+              </p>
+              <button
+                type="button"
+                className="button button-primary"
+                onClick={() => document.getElementById("upload-files")?.click()}
+              >
+                Tải tệp lên
+              </button>
+            </div>
+          )
         ) : null}
         {page && page.items.length > 0 ? (
           <ul className="files-list">

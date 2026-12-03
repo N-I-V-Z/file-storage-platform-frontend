@@ -1,0 +1,61 @@
+import { readFileSync } from "node:fs";
+import { resolve } from "node:path";
+import { describe, expect, it } from "vitest";
+import {
+  curlExample,
+  integrationEndpoints,
+} from "../src/features/docs/reference";
+
+const allowed = [
+  "GET /projects/:projectId/key-access",
+  "POST /projects/:projectId/files",
+  "HEAD /projects/:projectId/files/:fileId/download",
+  "GET /projects/:projectId/files/:fileId/download",
+];
+
+describe("third-party API reference", () => {
+  it("documents only operations protected by API-key scopes", () => {
+    expect(
+      integrationEndpoints.map(({ method, path }) => `${method} ${path}`),
+    ).toEqual(allowed);
+    for (const endpoint of integrationEndpoints) {
+      expect(endpoint.scope).toMatch(
+        /^(projects:read|files:read|files:write)$/,
+      );
+      expect(endpoint.input).toBeTruthy();
+      expect(endpoint.result).toBeTruthy();
+      expect(endpoint.errors).toBeTruthy();
+      const example = curlExample(endpoint, "https://api.example.com/api/v1");
+      expect(example).toContain("Authorization: ApiKey");
+      expect(example).not.toContain("Bearer");
+      expect(example).toContain("FILE_STORAGE_PROJECT_ID");
+    }
+  });
+
+  it("ships an English skill with the same limited API-key contract", () => {
+    const skill = readFileSync(
+      resolve(process.cwd(), "public/file-storage-platform-skill.md"),
+      "utf8",
+    );
+    expect(skill).toContain("name: file-storage-platform-integration");
+    expect(skill).toContain("FILE_STORAGE_API_KEY");
+    expect(skill).toContain("GET /projects/{projectId}/key-access");
+    expect(skill).toContain("POST /projects/{projectId}/files");
+    expect(skill).toContain(
+      "GET /projects/{projectId}/files/{fileId}/download",
+    );
+    expect(skill).not.toContain("/auth/");
+    expect(skill).not.toContain("Authorization: Bearer");
+  });
+
+  it("keeps HTTP headers out of the downloaded file", () => {
+    const download = integrationEndpoints.find(
+      ({ method, path }) => method === "GET" && path.endsWith("/download"),
+    );
+    expect(download).toBeDefined();
+    const example = curlExample(download!, "https://api.example.com/api/v1");
+    expect(example).toContain("curl -fL");
+    expect(example).toContain("--output example.pdf");
+    expect(example).not.toContain("curl -i");
+  });
+});

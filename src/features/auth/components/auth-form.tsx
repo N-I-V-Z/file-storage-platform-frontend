@@ -4,7 +4,8 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
-import { useForm } from "react-hook-form";
+import { Eye, EyeOff } from "lucide-react";
+import { useForm, useWatch } from "react-hook-form";
 import { useAuth } from "../hooks/use-auth";
 import {
   loginSchema,
@@ -18,15 +19,27 @@ export function AuthForm({ mode }: { mode: "login" | "register" }) {
   const router = useRouter();
   const { login, pending } = useAuth();
   const [serverError, setServerError] = useState("");
+  const [showPassword, setShowPassword] = useState(false);
   const schema = mode === "login" ? loginSchema : registerSchema;
   const {
     register,
     handleSubmit,
+    control,
     formState: { errors, isSubmitting },
   } = useForm<LoginValues | RegisterValues>({
     resolver: zodResolver(schema),
     defaultValues: { email: "", password: "" },
   });
+  const password = useWatch({ control, name: "password" }) ?? "";
+  const strength =
+    password.length === 0
+      ? 0
+      : [
+          password.length >= 12,
+          /[a-z]/.test(password) && /[A-Z]/.test(password),
+          /\d/.test(password),
+          /[^A-Za-z0-9]/.test(password),
+        ].filter(Boolean).length;
 
   async function onSubmit(values: LoginValues | RegisterValues) {
     setServerError("");
@@ -67,15 +80,53 @@ export function AuthForm({ mode }: { mode: "login" | "register" }) {
           <label htmlFor="password">Mật khẩu</label>
           {mode === "register" && <span>Ít nhất 12 ký tự</span>}
         </div>
-        <input
-          id="password"
-          type="password"
-          autoComplete={mode === "login" ? "current-password" : "new-password"}
-          placeholder="••••••••••••"
-          aria-invalid={Boolean(errors.password)}
-          aria-describedby={errors.password ? "password-error" : undefined}
-          {...register("password")}
-        />
+        <div className="password-control">
+          <input
+            id="password"
+            type={showPassword ? "text" : "password"}
+            autoComplete={
+              mode === "login" ? "current-password" : "new-password"
+            }
+            placeholder="••••••••••••"
+            aria-invalid={Boolean(errors.password)}
+            aria-describedby={errors.password ? "password-error" : undefined}
+            {...register("password")}
+          />
+          <button
+            type="button"
+            aria-label={showPassword ? "Ẩn mật khẩu" : "Hiện mật khẩu"}
+            aria-pressed={showPassword}
+            onClick={() => setShowPassword((value) => !value)}
+          >
+            {showPassword ? (
+              <EyeOff size={18} strokeWidth={1.5} />
+            ) : (
+              <Eye size={18} strokeWidth={1.5} />
+            )}
+          </button>
+        </div>
+        {mode === "register" && (
+          <div
+            className="password-strength"
+            aria-label={`Độ mạnh mật khẩu: ${strength} trên 4`}
+          >
+            <div>
+              {[1, 2, 3, 4].map((level) => (
+                <span
+                  key={level}
+                  className={strength >= level ? "filled" : ""}
+                />
+              ))}
+            </div>
+            <small>
+              {password
+                ? strength >= 3
+                  ? "Mật khẩu khá mạnh"
+                  : "Thêm chữ hoa, số hoặc ký tự đặc biệt"
+                : "Dùng ít nhất 12 ký tự"}
+            </small>
+          </div>
+        )}
         {errors.password && (
           <p id="password-error" className="field-error" role="alert">
             {errors.password.message}

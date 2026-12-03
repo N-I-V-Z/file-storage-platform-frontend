@@ -1,12 +1,16 @@
-import Link from "next/link";
 import type { Metadata } from "next";
-import { PublicHeader } from "@/src/features/auth/components/public-header";
-import { PublicStartLink } from "@/src/features/auth/components/public-start-link";
+import { ArrowDownToLine, KeyRound, Server, UploadCloud } from "lucide-react";
+import { CodeBlock } from "@/src/features/docs/components/code-block";
+import { DocsShell } from "@/src/features/docs/components/docs-shell";
+import {
+  curlExample,
+  integrationEndpoints,
+} from "@/src/features/docs/reference";
 import { readEnvironment } from "@/src/lib/env";
 
-const title = "Hướng dẫn sử dụng | File Storage Platform";
+const title = "Tích hợp API lưu trữ | File Storage Platform";
 const description =
-  "Tạo project, tải tệp lên, quản lý API key và tích hợp API lưu trữ riêng tư với File Storage Platform.";
+  "Hướng dẫn tích hợp File Storage Platform vào ứng dụng bên thứ ba bằng API key: kiểm tra project, upload và download tệp.";
 
 export const metadata: Metadata = {
   title: { absolute: title },
@@ -25,118 +29,168 @@ export const metadata: Metadata = {
 };
 
 export default function DocsPage() {
-  const apiBaseUrl = readEnvironment(process.env).publicApiBaseUrl;
+  const baseUrl = readEnvironment(process.env).publicApiBaseUrl;
 
   return (
-    <main className="site-shell">
-      <PublicHeader />
-      <div className="docs-layout">
-        <aside className="docs-nav" aria-label="Mục lục hướng dẫn">
-          <span className="eyebrow">HƯỚNG DẪN</span>
-          <a href="#start">Bắt đầu</a>
-          <a href="#organize">Quản lý tệp</a>
-          <a href="#api">Tích hợp API</a>
-          <a href="#security">Quyền truy cập</a>
-          <a href="#sharing">Chia sẻ tệp</a>
-        </aside>
-        <article className="docs-content">
-          <div className="docs-intro">
-            <span className="eyebrow">FILE STORAGE PLATFORM / DOCS</span>
-            <h1>Lưu trữ có cấu trúc. Bắt đầu dễ dàng.</h1>
+    <DocsShell>
+      <header className="reference-intro" id="bat-dau">
+        <span className="eyebrow">DEVELOPER DOCS / API KEY</span>
+        <h1>Kết nối ứng dụng của bạn với dịch vụ lưu trữ.</h1>
+        <p>
+          Dùng API key của một project để upload và tải tệp từ backend của ứng
+          dụng. Tạo project và cấp key trong dashboard, sau đó tích hợp bốn thao
+          tác bên dưới. Mỗi key chỉ truy cập project và scope đã được cấp.
+        </p>
+        <div className="reference-base-url">
+          <span>API BASE URL</span>
+          <code>{baseUrl}</code>
+        </div>
+      </header>
+
+      <section className="quickstart" aria-labelledby="quickstart-title">
+        <span className="eyebrow">TRƯỚC KHI GỌI API</span>
+        <h2 id="quickstart-title">Chuẩn bị ba giá trị</h2>
+        <div className="quickstart-steps">
+          <article>
+            <span className="quickstart-icon">
+              <Server size={20} strokeWidth={1.5} />
+            </span>
+            <h3>API URL</h3>
             <p>
-              Làm quen với workspace, sau đó kết nối ứng dụng của bạn qua API.
-              Tất cả tệp đều riêng tư và thuộc về một project.
+              Dùng URL ở trên, gồm cả <code>/api/v1</code>. Gửi request qua
+              HTTPS khi triển khai production.
             </p>
-            <PublicStartLink label="Bắt đầu sử dụng" />
-          </div>
-          <section id="start">
-            <span className="docs-step">01 / WORKSPACE</span>
-            <h2>Tạo project đầu tiên</h2>
+          </article>
+          <article>
+            <span className="quickstart-icon">
+              <KeyRound size={20} strokeWidth={1.5} />
+            </span>
+            <h3>Project ID và API key</h3>
             <p>
-              <Link href="/register">Tạo tài khoản</Link> hoặc đăng nhập, mở
-              dashboard rồi chọn <strong>Tạo project</strong>. Mỗi project có
-              danh sách tệp, dung lượng, API key và lịch sử hoạt động riêng.
+              Sao chép ID trong dashboard. Cấp key với <code>files:write</code>{" "}
+              để upload, <code>files:read</code> để download;{" "}
+              <code>projects:read</code> chỉ cần khi kiểm tra project.
             </p>
+          </article>
+          <article>
+            <span className="quickstart-icon">
+              <UploadCloud size={20} strokeWidth={1.5} />
+            </span>
+            <h3>Lưu file ID</h3>
             <p>
-              Chọn project trong thanh bên để xem và quản lý dữ liệu của project
-              đó. Dung lượng mặc định là 10 GiB/project; giới hạn có thể thay
-              đổi theo cấu hình máy chủ.
+              Upload một tệp, lấy <code>data.id</code> trong phản hồi 201 và lưu
+              ID đó trong ứng dụng của bạn để tải tệp về sau.
             </p>
-          </section>
-          <section id="organize">
-            <span className="docs-step">02 / FILES</span>
-            <h2>Tải lên, tìm kiếm và khôi phục</h2>
-            <p>
-              Trong tab <strong>Tệp</strong>, chọn hoặc kéo thả tệp để tải lên.
-              Có thể tạo thư mục, lọc theo loại tệp và tìm theo tên. Mỗi tệp mặc
-              định giới hạn 512 MiB theo cấu hình máy chủ.
-            </p>
-            <p>
-              Tệp đã xóa nằm trong tab <strong>Thùng rác</strong> tối đa 30
-              ngày. Bạn có thể khôi phục trước khi hết hạn hoặc xóa vĩnh viễn;
-              tệp trong thùng rác vẫn tính vào dung lượng project.
-            </p>
-          </section>
-          <section id="api">
-            <span className="docs-step">03 / API</span>
-            <h2>Kết nối ứng dụng của bạn</h2>
-            <p>
-              Trong tab <strong>API key</strong>, tạo khóa với phạm vi{" "}
-              <code>files:write</code> để tải lên hoặc <code>files:read</code>{" "}
-              để tải xuống. Sao chép khóa ngay khi tạo; hệ thống chỉ hiển thị
-              giá trị này một lần.
-            </p>
-            <div className="docs-code">
-              <span>Ví dụ tải lên một tệp</span>
-              <pre>
-                <code>{`curl -X POST "${apiBaseUrl}/projects/<project-id>/files" \\
-  -H "Authorization: ApiKey <your-key>" \\
-  -F "file=@./example.pdf"`}</code>
-              </pre>
+          </article>
+        </div>
+        <p>
+          Gửi <code>Authorization: ApiKey &lt;key&gt;</code> từ server của ứng
+          dụng. Giữ key trong secret manager hoặc biến môi trường phía server;
+          không nhúng vào bundle trình duyệt.
+        </p>
+        <CodeBlock
+          label="Thiết lập biến môi trường cho ví dụ cURL (Bash)"
+          code={`export FILE_STORAGE_PROJECT_ID="<project-uuid>"
+export FILE_STORAGE_API_KEY="<api-key>"
+export FILE_STORAGE_FILE_ID="<file-uuid>"`}
+        />
+      </section>
+
+      <section className="reference-tutorial" id="endpoint">
+        <span className="eyebrow">API REFERENCE / API KEY ONLY</span>
+        <h2>Bốn thao tác dành cho ứng dụng bên thứ ba</h2>
+        <p>
+          Upload nhận PNG, JPEG, WebP, PDF, MP4 và ZIP; giới hạn mặc định là 512
+          MiB mỗi tệp. Tệp chỉ được trả về khi đã vượt qua kiểm tra định dạng và
+          quét malware. Hệ thống hiện không cung cấp danh sách tệp qua API key,
+          vì vậy ứng dụng cần lưu file ID sau upload.
+        </p>
+        {integrationEndpoints.map((endpoint) => (
+          <article
+            className="reference-endpoint"
+            key={`${endpoint.method}-${endpoint.path}`}
+          >
+            <div className="reference-endpoint-heading">
+              <span
+                className={`method method-${endpoint.method.toLowerCase()}`}
+              >
+                {endpoint.method}
+              </span>
+              <h3>{endpoint.title}</h3>
             </div>
-            <p>
-              Để tải xuống, gọi{" "}
-              <code>
-                GET /api/v1/projects/:projectId/files/:fileId/download
-              </code>{" "}
-              với khóa có quyền <code>files:read</code>. Phản hồi là luồng tệp;
-              ứng dụng có thể gửi HTTP Range khi phát video.
-            </p>
-          </section>
-          <section id="security">
-            <span className="docs-step">04 / ACCESS</span>
-            <h2>Giữ quyền truy cập trong tầm kiểm soát</h2>
-            <p>
-              Chỉ lưu API key ở phía server hoặc secret manager, không đưa vào
-              URL, repository hay JavaScript công khai. Chọn ít quyền nhất cần
-              thiết và thu hồi khóa trong dashboard khi không còn dùng.
-            </p>
-            <p>
-              Tệp được quét trước khi sẵn sàng tải xuống. Bạn có thể xem dung
-              lượng trong tab <strong>Dung lượng</strong> và kiểm tra thao tác
-              gần đây trong tab <strong>Hoạt động</strong>.
-            </p>
-          </section>
-          <section id="sharing">
-            <span className="docs-step">05 / SHARE</span>
-            <h2>Gửi tệp bằng link có thời hạn</h2>
-            <p>
-              Trong tab <strong>Tệp</strong>, chọn <strong>Chia sẻ</strong> ở
-              tệp đã quét và sẵn sàng. Chọn thời hạn 1 giờ, 24 giờ hoặc 7 ngày,
-              rồi tạo và sao chép link ngay. Link chỉ hiển thị một lần.
-            </p>
-            <p>
-              Người nhận mở link để tải tệp mà không cần đăng nhập. Bạn có thể
-              thu hồi link trong danh sách chia sẻ; chuyển tệp vào thùng rác
-              cũng thu hồi mọi link của tệp đó.
-            </p>
-          </section>
-          <div className="docs-end">
-            <span>Cần bắt đầu ngay?</span>
-            <PublicStartLink label="Bắt đầu sử dụng" />
-          </div>
-        </article>
-      </div>
-    </main>
+            <code className="reference-path">{endpoint.path}</code>
+            <dl className="reference-parameters">
+              <div>
+                <dt>Scope cần có</dt>
+                <dd>
+                  <code>{endpoint.scope}</code>
+                </dd>
+              </div>
+              <div>
+                <dt>Request</dt>
+                <dd>{endpoint.input}</dd>
+              </div>
+              <div>
+                <dt>Thành công</dt>
+                <dd>{endpoint.result}</dd>
+              </div>
+              <div>
+                <dt>Lỗi thường gặp</dt>
+                <dd>{endpoint.errors}</dd>
+              </div>
+            </dl>
+            <CodeBlock
+              label={`cURL · ${endpoint.title}`}
+              code={curlExample(endpoint, baseUrl)}
+            />
+          </article>
+        ))}
+      </section>
+
+      <section className="reference-tutorial" id="phan-hoi">
+        <span className="eyebrow">RESPONSE & XỬ LÝ LỖI</span>
+        <h2>Đọc phản hồi đúng định dạng</h2>
+        <p>
+          Các thao tác JSON thành công trả <code>success: true</code>,{" "}
+          <code>data</code> và <code>timestamp</code>. Upload trả{" "}
+          <code>status: ready</code> và <code>data.id</code>. GET download trả
+          binary stream; HEAD download chỉ trả header. Khi lỗi, kiểm tra HTTP
+          status cùng <code>error.code</code>, <code>error.message</code> và{" "}
+          <code>error.details</code>.
+        </p>
+        <CodeBlock
+          label="Ví dụ phản hồi upload"
+          code={
+            '{"success":true,"data":{"id":"<file-uuid>","projectId":"<project-uuid>","folderId":null,"originalName":"example.pdf","contentType":"application/pdf","sizeBytes":4096,"sha256":"<sha256>","status":"ready","createdAt":"2026-12-03T00:00:00.000Z"},"timestamp":"2026-12-03T00:00:00.000Z"}'
+          }
+        />
+        <p>
+          <code>401</code>: kiểm tra header và key; <code>403</code>: kiểm tra
+          project ID hoặc scope; <code>413</code>: tệp/quota vượt hạn mức;{" "}
+          <code>429</code>: chờ rồi thử lại; <code>507</code>: máy chủ thiếu
+          dung lượng. Đừng tự động gửi lại upload nếu chưa biết request trước có
+          hoàn tất hay không, vì có thể tạo tệp trùng.
+        </p>
+      </section>
+
+      <section className="reference-tutorial" id="ai-skill">
+        <span className="eyebrow">AI CODING / TÀI LIỆU MÁY ĐỌC</span>
+        <h2>Đưa contract tích hợp vào AI coding</h2>
+        <p>
+          File chỉ mô tả các endpoint API key ở trên, không chứa key thật. Khi
+          chạy, cung cấp <code>FILE_STORAGE_API_BASE_URL</code>,{" "}
+          <code>FILE_STORAGE_PROJECT_ID</code> và{" "}
+          <code>FILE_STORAGE_API_KEY</code> qua môi trường an toàn của công cụ.
+        </p>
+        <a
+          className="button button-primary"
+          href="/file-storage-platform-skill.md"
+          download="file-storage-platform-skill.md"
+        >
+          <ArrowDownToLine size={17} strokeWidth={1.5} aria-hidden="true" />
+          Tải file-storage-platform-skill.md
+        </a>
+      </section>
+    </DocsShell>
   );
 }
