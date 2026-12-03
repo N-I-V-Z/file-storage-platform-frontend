@@ -3262,6 +3262,8 @@ select,
   padding-top: 20px;
 }
 .project-tab-panel > section {
+  margin-top: 0;
+  padding: clamp(18px, 2.5vw, 26px);
   background: white;
   border: 1px solid var(--line);
   border-radius: 10px;
