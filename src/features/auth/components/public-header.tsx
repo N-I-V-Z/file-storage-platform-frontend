@@ -4,7 +4,7 @@ import Link from "next/link";
 import { useAuth } from "../hooks/use-auth";
 
 export function PublicHeader() {
-  const { user, pending } = useAuth();
+  const { user, pending, connectionError } = useAuth();
 
   return (
     <header className="site-header">
@@ -23,6 +23,7 @@ export function PublicHeader() {
           Hướng dẫn
         </Link>
         {!pending &&
+          !connectionError &&
           (user ? (
             <Link className="button button-small" href="/dashboard">
               Vào dashboard

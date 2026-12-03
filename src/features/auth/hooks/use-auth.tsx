@@ -8,12 +8,18 @@ import {
   type ReactNode,
 } from "react";
 import { useQueryClient } from "@tanstack/react-query";
-import { apiClient } from "@/src/lib/http/api-client";
+import {
+  ApiError,
+  ApiUnavailableError,
+  apiClient,
+} from "@/src/lib/http/api-client";
 import type { Credentials, User } from "../types/auth.types";
 
 type AuthState = {
   user: User | null;
   pending: boolean;
+  connectionError: boolean;
+  retrySession: () => void;
   login: (credentials: Credentials) => Promise<void>;
   logout: () => Promise<void>;
 };
@@ -24,6 +30,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const queryClient = useQueryClient();
   const [user, setUser] = useState<User | null>(null);
   const [pending, setPending] = useState(true);
+  const [connectionError, setConnectionError] = useState(false);
+  const [restoreAttempt, setRestoreAttempt] = useState(0);
 
   useEffect(() => {
     let active = true;
@@ -34,12 +42,20 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       }
     });
     void (async () => {
-      const refreshed = await apiClient.refresh();
-      if (refreshed) {
-        try {
+      try {
+        const refreshed = await apiClient.refresh();
+        if (refreshed) {
           const account = await apiClient.me();
           if (active) setUser(account);
-        } catch {
+        }
+      } catch (error) {
+        if (
+          error instanceof ApiUnavailableError ||
+          error instanceof TypeError ||
+          error instanceof ApiError
+        ) {
+          if (active) setConnectionError(true);
+        } else {
           apiClient.clearSession();
         }
       }
@@ -49,7 +65,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       active = false;
       unsubscribe();
     };
-  }, [queryClient]);
+  }, [queryClient, restoreAttempt]);
 
   async function login(credentials: Credentials) {
     const account = await apiClient.login(credentials);
@@ -64,7 +80,20 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   }
 
   return (
-    <AuthContext.Provider value={{ user, pending, login, logout }}>
+    <AuthContext.Provider
+      value={{
+        user,
+        pending,
+        connectionError,
+        retrySession: () => {
+          setPending(true);
+          setConnectionError(false);
+          setRestoreAttempt((attempt) => attempt + 1);
+        },
+        login,
+        logout,
+      }}
+    >
       {children}
     </AuthContext.Provider>
   );

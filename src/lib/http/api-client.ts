@@ -22,6 +22,17 @@ export class ApiError extends Error {
   }
 }
 
+export class ApiUnavailableError extends Error {
+  constructor() {
+    super("Máy chủ đang khởi động hoặc kết nối tạm thời gián đoạn.");
+  }
+}
+
+const TRANSIENT_STATUSES = new Set([429, 500, 502, 503, 504]);
+const RETRY_DELAYS_MS = [700, 1400, 2800];
+const wait = (delay: number) =>
+  new Promise<void>((resolve) => setTimeout(resolve, delay));
+
 function errorMessage(status: number): string {
   if (status === 401)
     return "Email hoặc mật khẩu không đúng, hoặc phiên đã hết hạn.";
@@ -119,18 +130,40 @@ export class ApiClient {
     const currentGeneration = this.generation;
     this.refreshPromise = (async () => {
       try {
-        const response = await this.send("/auth/refresh", { method: "POST" });
-        if (!response.ok) {
-          if (currentGeneration === this.generation) this.clearSession();
-          return false;
+        for (let attempt = 0; attempt <= RETRY_DELAYS_MS.length; attempt++) {
+          let response: Response;
+          try {
+            response = await this.send("/auth/refresh", { method: "POST" });
+          } catch {
+            if (attempt === RETRY_DELAYS_MS.length)
+              throw new ApiUnavailableError();
+            await wait(RETRY_DELAYS_MS[attempt]);
+            continue;
+          }
+          if (TRANSIENT_STATUSES.has(response.status)) {
+            if (attempt === RETRY_DELAYS_MS.length)
+              throw new ApiUnavailableError();
+            const retryAfter = Number(response.headers.get("Retry-After"));
+            await wait(
+              Number.isFinite(retryAfter) && retryAfter > 0
+                ? Math.min(retryAfter * 1000, 10000)
+                : RETRY_DELAYS_MS[attempt],
+            );
+            continue;
+          }
+          if (!response.ok) {
+            if (response.status === 401) {
+              if (currentGeneration === this.generation) this.clearSession();
+              return false;
+            }
+            throw new ApiError(response.status, errorMessage(response.status));
+          }
+          const result = await this.parse(response, refreshResponseSchema);
+          if (currentGeneration !== this.generation) return false;
+          this.setAccessToken(result.accessToken);
+          return true;
         }
-        const result = await this.parse(response, refreshResponseSchema);
-        if (currentGeneration !== this.generation) return false;
-        this.setAccessToken(result.accessToken);
-        return true;
-      } catch {
-        if (currentGeneration === this.generation) this.clearSession();
-        return false;
+        throw new ApiUnavailableError();
       } finally {
         this.refreshPromise = null;
       }

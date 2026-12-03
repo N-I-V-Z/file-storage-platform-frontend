@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from "vitest";
-import { ApiClient } from "../src/lib/http/api-client";
+import { ApiClient, ApiUnavailableError } from "../src/lib/http/api-client";
 
 const json = (status: number, body: unknown) =>
   new Response(JSON.stringify(body), {
@@ -14,6 +14,55 @@ const wrapped = (status: number, data: unknown) =>
   });
 
 describe("ApiClient", () => {
+  it("retries a temporary 503 during session restoration without clearing the session", async () => {
+    vi.useFakeTimers();
+    try {
+      const fetcher = vi
+        .fn()
+        .mockResolvedValueOnce(
+          new Response(null, { status: 503, headers: { "Retry-After": "1" } }),
+        )
+        .mockResolvedValueOnce(wrapped(200, { accessToken: "fresh" }));
+      const client = new ApiClient(
+        "http://localhost/api/v1",
+        fetcher as typeof fetch,
+      );
+      const lost = vi.fn();
+      client.onSessionLost(lost);
+      const refresh = client.refresh();
+      await vi.runAllTimersAsync();
+      await expect(refresh).resolves.toBe(true);
+      expect(fetcher).toHaveBeenCalledTimes(2);
+      expect(lost).not.toHaveBeenCalled();
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
+  it("keeps the session after repeated network failure", async () => {
+    vi.useFakeTimers();
+    try {
+      const fetcher = vi
+        .fn()
+        .mockRejectedValue(new TypeError("Failed to fetch"));
+      const client = new ApiClient(
+        "http://localhost/api/v1",
+        fetcher as typeof fetch,
+      );
+      const lost = vi.fn();
+      client.onSessionLost(lost);
+      client.setAccessToken("existing");
+      const refresh = client.refresh();
+      const result =
+        expect(refresh).rejects.toBeInstanceOf(ApiUnavailableError);
+      await vi.runAllTimersAsync();
+      await result;
+      expect(lost).not.toHaveBeenCalled();
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
   it("reads enveloped register and login responses", async () => {
     const user = { id: "u1", email: "a@example.com", role: "USER" };
     const fetcher = vi.fn(async (input: RequestInfo | URL) =>

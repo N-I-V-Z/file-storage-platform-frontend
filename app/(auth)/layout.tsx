@@ -18,6 +18,9 @@ export default function AuthLayout({ children }: { children: ReactNode }) {
           </span>
         </Link>
         <div className="auth-side-copy">
+          <span className="system-status">
+            <span aria-hidden="true" /> All Systems Operational
+          </span>
           <span className="eyebrow">MỘT WORKSPACE, MỌI PROJECT</span>
           <h2>Mọi tệp tin, một nơi để bắt đầu.</h2>
           <p>

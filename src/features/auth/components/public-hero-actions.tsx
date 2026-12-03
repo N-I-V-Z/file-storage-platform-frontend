@@ -4,11 +4,11 @@ import Link from "next/link";
 import { useAuth } from "../hooks/use-auth";
 
 export function PublicHeroActions() {
-  const { user, pending } = useAuth();
+  const { user, pending, connectionError } = useAuth();
 
   return (
     <div className="hero-actions">
-      {pending ? (
+      {pending || connectionError ? (
         <Link className="button button-outline" href="/docs">
           Xem hướng dẫn
         </Link>

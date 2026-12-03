@@ -10,7 +10,12 @@ const replace = vi.fn();
 vi.mock("next/navigation", () => ({ useRouter: () => ({ replace }) }));
 vi.mock("../src/features/auth/hooks/use-auth", () => ({ useAuth: vi.fn() }));
 
-const base = { login: vi.fn(), logout: vi.fn() };
+const base = {
+  login: vi.fn(),
+  logout: vi.fn(),
+  connectionError: false,
+  retrySession: vi.fn(),
+};
 const account = { id: "user-a", email: "a@example.com", role: "USER" as const };
 
 beforeEach(() => vi.clearAllMocks());
