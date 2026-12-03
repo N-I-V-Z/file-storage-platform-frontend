@@ -84,37 +84,32 @@ export function AuditPanel({
       ) : null}
       {audit.data && audit.data.items.length > 0 ? (
         <>
-          <div className="audit-table-wrap">
-            <table className="audit-table">
-              <thead>
-                <tr>
-                  <th scope="col">Thời điểm</th>
-                  <th scope="col">Hoạt động</th>
-                  <th scope="col">Thực hiện bởi</th>
-                  <th scope="col">Tài nguyên</th>
-                </tr>
-              </thead>
-              <tbody>
-                {audit.data.items.map((event) => (
-                  <tr key={event.id}>
-                    <td>
-                      <time dateTime={event.occurredAt}>
-                        {new Intl.DateTimeFormat("vi-VN", {
-                          dateStyle: "short",
-                          timeStyle: "short",
-                        }).format(new Date(event.occurredAt))}
-                      </time>
-                    </td>
-                    <td>{actionLabels[event.action]}</td>
-                    <td>{actorLabel(event)}</td>
-                    <td className="audit-resource">
-                      {event.resourceId ? event.resourceId.slice(0, 8) : "—"}
-                    </td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
+          <ol className="activity-timeline">
+            {audit.data.items.map((event) => (
+              <li key={event.id}>
+                <span
+                  className="activity-dot"
+                  data-action={event.action}
+                  aria-hidden="true"
+                />
+                <div>
+                  <strong>{actionLabels[event.action]}</strong>
+                  <span>
+                    {actorLabel(event)} ·{" "}
+                    {event.resourceId
+                      ? `ID ${event.resourceId.slice(0, 8)}`
+                      : "Project"}
+                  </span>
+                </div>
+                <time dateTime={event.occurredAt}>
+                  {new Intl.DateTimeFormat("vi-VN", {
+                    dateStyle: "short",
+                    timeStyle: "short",
+                  }).format(new Date(event.occurredAt))}
+                </time>
+              </li>
+            ))}
+          </ol>
           <div className="audit-pagination">
             <span>
               Trang {page}/{totalPages} · {audit.data.total} hoạt động

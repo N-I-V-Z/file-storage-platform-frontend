@@ -3,9 +3,11 @@
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { useRef, useState, type KeyboardEvent } from "react";
+import { motion, useReducedMotion } from "framer-motion";
+import { Check, Copy, FolderOpen, Plus } from "lucide-react";
 import { useForm } from "react-hook-form";
 import { ApiError } from "@/src/lib/http/api-client";
-import { StorageIcon } from "@/src/components/ui/storage-icon";
+import { AppSidebar, AppTopbar } from "@/src/components/layout/app-navigation";
 import { ApiKeyPanel } from "@/src/features/api-keys/components/api-key-panel";
 import { FileExplorer } from "@/src/features/files/components/file-explorer";
 import { TrashPanel } from "@/src/features/files/components/trash-panel";
@@ -14,6 +16,7 @@ import { createProject } from "../api/projects.api";
 import { projectKeys } from "../api/projects.keys";
 import { useProjects } from "../hooks/use-projects";
 import { ProjectUsagePanel } from "./project-usage-panel";
+import { ProjectMetrics } from "./project-metrics";
 import {
   createProjectSchema,
   type CreateProjectValues,
@@ -37,6 +40,8 @@ export function ProjectWorkspace({ userId }: { userId: string }) {
   const [formError, setFormError] = useState("");
   const [keyIssuing, setKeyIssuing] = useState(false);
   const [activeTab, setActiveTab] = useState<ProjectTab>("files");
+  const [copiedId, setCopiedId] = useState(false);
+  const reduceMotion = useReducedMotion();
   const createTrigger = useRef<HTMLButtonElement>(null);
   const tabRefs = useRef<Record<ProjectTab, HTMLButtonElement | null>>({
     files: null,
@@ -98,6 +103,17 @@ export function ProjectWorkspace({ userId }: { userId: string }) {
   function selectProject(projectId: string) {
     setSelectedId(projectId);
     setActiveTab("files");
+    setCopiedId(false);
+  }
+
+  async function copyProjectId(projectId: string) {
+    try {
+      await navigator.clipboard.writeText(projectId);
+      setCopiedId(true);
+      window.setTimeout(() => setCopiedId(false), 2000);
+    } catch {
+      setCopiedId(false);
+    }
   }
 
   function handleTabKeyDown(
@@ -123,7 +139,7 @@ export function ProjectWorkspace({ userId }: { userId: string }) {
 
   return (
     <section id="projects" className="workspace-layout" aria-label="Projects">
-      <aside className="project-rail">
+      <AppSidebar current="workspace">
         <div className="rail-heading">
           <h2>Projects</h2>
           <span>{projects.length}</span>
@@ -149,28 +165,23 @@ export function ProjectWorkspace({ userId }: { userId: string }) {
           <p className="rail-message">Chưa có project nào</p>
         ) : null}
         {projects.length > 0 ? (
-          <nav aria-label="Chọn project">
-            <ul className="project-list">
+          <div className="project-switcher">
+            <label htmlFor="project-switcher">
+              <FolderOpen size={16} strokeWidth={1.5} /> Project hiện tại
+            </label>
+            <select
+              id="project-switcher"
+              value={selected?.id ?? ""}
+              disabled={keyIssuing}
+              onChange={(event) => selectProject(event.target.value)}
+            >
               {projects.map((project) => (
-                <li key={project.id}>
-                  <button
-                    type="button"
-                    className="project-item"
-                    aria-current={
-                      selected?.id === project.id ? "true" : undefined
-                    }
-                    disabled={keyIssuing && selected?.id !== project.id}
-                    onClick={() => selectProject(project.id)}
-                  >
-                    <span className="project-item-icon" aria-hidden="true">
-                      <StorageIcon kind="project" />
-                    </span>
-                    <span>{project.name}</span>
-                  </button>
-                </li>
+                <option key={project.id} value={project.id}>
+                  {project.name}
+                </option>
               ))}
-            </ul>
-          </nav>
+            </select>
+          </div>
         ) : null}
         <button
           ref={createTrigger}
@@ -184,7 +195,7 @@ export function ProjectWorkspace({ userId }: { userId: string }) {
           aria-expanded={creating}
           aria-controls="create-project-form"
         >
-          <span aria-hidden="true">+</span> Tạo project
+          <Plus size={16} strokeWidth={1.5} aria-hidden="true" /> Tạo project
         </button>
         {creating ? (
           <form
@@ -230,8 +241,9 @@ export function ProjectWorkspace({ userId }: { userId: string }) {
             </div>
           </form>
         ) : null}
-      </aside>
+      </AppSidebar>
       <div className="project-detail">
+        <AppTopbar section="Workspace" project={selected?.name} />
         <p className="sr-only" role="status">
           {selected
             ? `Project đang chọn: ${selected.name}`
@@ -244,8 +256,22 @@ export function ProjectWorkspace({ userId }: { userId: string }) {
                 <span className="eyebrow">PROJECT ĐANG CHỌN</span>
                 <h2>{selected.name}</h2>
               </div>
-              <span className="project-id">ID {selected.id}</span>
+              <button
+                type="button"
+                className="project-id project-id-copy"
+                onClick={() => void copyProjectId(selected.id)}
+                aria-label="Sao chép ID project"
+                title="Sao chép ID project"
+              >
+                {copiedId ? <Check size={14} /> : <Copy size={14} />} ID{" "}
+                {selected.id.slice(0, 8)}…
+              </button>
             </div>
+            <ProjectMetrics
+              key={selected.id}
+              userId={userId}
+              projectId={selected.id}
+            />
             <div
               className="project-tabs"
               role="tablist"
@@ -267,7 +293,18 @@ export function ProjectWorkspace({ userId }: { userId: string }) {
                   onClick={() => setActiveTab(tab.id)}
                   onKeyDown={(event) => handleTabKeyDown(event, index)}
                 >
-                  {tab.label}
+                  {activeTab === tab.id && (
+                    <motion.span
+                      className="project-tab-indicator"
+                      layoutId="active-project-tab"
+                      transition={
+                        reduceMotion
+                          ? { duration: 0 }
+                          : { type: "spring", stiffness: 360, damping: 32 }
+                      }
+                    />
+                  )}
+                  <span className="project-tab-label">{tab.label}</span>
                 </button>
               ))}
             </div>
@@ -317,9 +354,12 @@ export function ProjectWorkspace({ userId }: { userId: string }) {
           </>
         ) : (
           <div className="project-empty">
-            <span className="coming-icon" aria-hidden="true">
-              ▣
-            </span>
+            <FolderOpen
+              className="coming-icon"
+              size={38}
+              strokeWidth={1.5}
+              aria-hidden="true"
+            />
             <h2>Không gian lưu trữ bắt đầu ở đây</h2>
             <p>Tạo project đầu tiên để quản lý API key và tệp của bạn.</p>
           </div>

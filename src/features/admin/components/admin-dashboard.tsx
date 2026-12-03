@@ -5,7 +5,19 @@ import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import { useAuth } from "@/src/features/auth/hooks/use-auth";
 import { RefreshIcon } from "@/src/components/ui/refresh-icon";
-import { formatBytes } from "@/src/features/projects/usage-format";
+import {
+  Boxes,
+  FileCheck2,
+  Gauge,
+  HardDrive,
+  Hourglass,
+  Users,
+} from "lucide-react";
+import { AppSidebar, AppTopbar } from "@/src/components/layout/app-navigation";
+import {
+  formatBytes,
+  usagePercent,
+} from "@/src/features/projects/usage-format";
 import {
   useAdminAuditEvents,
   useAdminOverview,
@@ -125,31 +137,43 @@ function AdminReports({ userId }: { userId: string }) {
         {overview.data && !overview.isError ? (
           <div className="admin-metrics">
             <div>
-              <span>Tài khoản</span>
+              <span>
+                <Users size={17} strokeWidth={1.5} /> Tài khoản
+              </span>
               <strong>{overview.data.userCount.toLocaleString("vi-VN")}</strong>
             </div>
             <div>
-              <span>Project</span>
+              <span>
+                <Boxes size={17} strokeWidth={1.5} /> Project
+              </span>
               <strong>
                 {overview.data.projectCount.toLocaleString("vi-VN")}
               </strong>
             </div>
             <div>
-              <span>Tệp sẵn sàng</span>
+              <span>
+                <FileCheck2 size={17} strokeWidth={1.5} /> Tệp sẵn sàng
+              </span>
               <strong>{overview.data.fileCount.toLocaleString("vi-VN")}</strong>
             </div>
             <div>
-              <span>Đã sử dụng</span>
+              <span>
+                <HardDrive size={17} strokeWidth={1.5} /> Đã sử dụng
+              </span>
               <strong>{formatBytes(BigInt(overview.data.usedBytes))}</strong>
             </div>
             <div>
-              <span>Đang giữ chỗ</span>
+              <span>
+                <Hourglass size={17} strokeWidth={1.5} /> Đang giữ chỗ
+              </span>
               <strong>
                 {formatBytes(BigInt(overview.data.reservedBytes))}
               </strong>
             </div>
             <div>
-              <span>Hạn mức cộng dồn</span>
+              <span>
+                <Gauge size={17} strokeWidth={1.5} /> Hạn mức cộng dồn
+              </span>
               <strong>{formatBytes(BigInt(overview.data.quotaBytes))}</strong>
             </div>
           </div>
@@ -206,7 +230,26 @@ function AdminReports({ userId }: { userId: string }) {
                           <small>{item.id}</small>
                         </td>
                         <td className="audit-resource">{item.ownerId}</td>
-                        <td>{formatBytes(BigInt(item.usedBytes))}</td>
+                        <td>
+                          <span>{formatBytes(BigInt(item.usedBytes))}</span>
+                          <div
+                            className="admin-usage-track"
+                            role="progressbar"
+                            aria-label={`Dung lượng đã dùng của ${item.name}`}
+                            aria-valuemin={0}
+                            aria-valuemax={100}
+                            aria-valuenow={usagePercent(
+                              BigInt(item.usedBytes),
+                              BigInt(item.quotaBytes),
+                            )}
+                          >
+                            <span
+                              style={{
+                                width: `${usagePercent(BigInt(item.usedBytes), BigInt(item.quotaBytes))}%`,
+                              }}
+                            />
+                          </div>
+                        </td>
                         <td>{formatBytes(BigInt(item.quotaBytes))}</td>
                         <td>
                           <time dateTime={item.createdAt}>
@@ -304,11 +347,28 @@ function AdminReports({ userId }: { userId: string }) {
 
 export function AdminDashboard() {
   const router = useRouter();
-  const { user, pending } = useAuth();
+  const { user, pending, connectionError, retrySession } = useAuth();
 
   useEffect(() => {
-    if (!pending && !user) router.replace("/login");
-  }, [pending, user, router]);
+    if (!pending && !user && !connectionError) router.replace("/login");
+  }, [pending, user, connectionError, router]);
+
+  if (connectionError && !user)
+    return (
+      <main className="dashboard-error">
+        <div className="dashboard-error-card">
+          <h1>Đang kết nối máy chủ</h1>
+          <p>Hãy thử lại khi máy chủ sẵn sàng.</p>
+          <button
+            type="button"
+            className="button button-primary"
+            onClick={retrySession}
+          >
+            Thử kết nối lại
+          </button>
+        </div>
+      </main>
+    );
 
   if (pending || !user)
     return (
@@ -330,19 +390,10 @@ export function AdminDashboard() {
     );
 
   return (
-    <main className="dashboard-shell">
-      <header className="site-header">
-        <Link className="brand" href="/dashboard">
-          <span className="brand-symbol">F</span>
-          <span>
-            file<span className="brand-muted">stack</span>
-          </span>
-        </Link>
-        <Link className="text-link" href="/dashboard">
-          Về workspace
-        </Link>
-      </header>
-      <div className="dashboard-content admin-content">
+    <main className="dashboard-shell admin-app-shell">
+      <AppSidebar current="admin" />
+      <div className="dashboard-content admin-content admin-main">
+        <AppTopbar section="Quản trị hệ thống" />
         <span className="eyebrow">QUẢN TRỊ / BÁO CÁO</span>
         <h1>Tổng quan hệ thống.</h1>
         <p>Báo cáo chỉ đọc về dung lượng, project và hoạt động.</p>

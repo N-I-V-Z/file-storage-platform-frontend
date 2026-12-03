@@ -7,6 +7,7 @@ import {
   waitFor,
 } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import type { ReactNode } from "react";
 import { ProjectWorkspace } from "../src/features/projects/components/project-workspace";
 import {
   createProject,
@@ -32,6 +33,15 @@ vi.mock("../src/features/files/components/trash-panel", () => ({
 }));
 vi.mock("../src/features/audit/components/audit-panel", () => ({
   AuditPanel: () => <h3>Lịch sử hoạt động</h3>,
+}));
+vi.mock("../src/components/layout/app-navigation", () => ({
+  AppSidebar: ({ children }: { children: ReactNode }) => (
+    <aside>{children}</aside>
+  ),
+  AppTopbar: () => null,
+}));
+vi.mock("../src/features/projects/components/project-metrics", () => ({
+  ProjectMetrics: () => null,
 }));
 
 const project = {
@@ -122,7 +132,9 @@ describe("ProjectWorkspace", () => {
     expect(
       await screen.findByRole("heading", { name: "Media" }),
     ).toBeInTheDocument();
-    fireEvent.click(screen.getByRole("button", { name: "Documents" }));
+    fireEvent.change(screen.getByLabelText("Project hiện tại"), {
+      target: { value: other.id },
+    });
     expect(
       screen.getByRole("heading", { name: "Documents" }),
     ).toBeInTheDocument();
@@ -148,7 +160,9 @@ describe("ProjectWorkspace", () => {
       "aria-valuenow",
       "50",
     );
-    fireEvent.click(screen.getByRole("button", { name: "Documents" }));
+    fireEvent.change(screen.getByLabelText("Project hiện tại"), {
+      target: { value: other.id },
+    });
     fireEvent.click(screen.getByRole("tab", { name: "Dung lượng" }));
     expect(await screen.findByText("1 GiB / 10 GiB")).toBeInTheDocument();
     expect(screen.queryByText("5 GiB / 10 GiB")).not.toBeInTheDocument();
@@ -268,7 +282,9 @@ describe("ProjectWorkspace", () => {
     setup();
     fireEvent.click(await screen.findByRole("tab", { name: "Dung lượng" }));
     expect(await screen.findByText("4 GiB")).toBeInTheDocument();
-    fireEvent.click(screen.getByRole("button", { name: "Documents" }));
+    fireEvent.change(screen.getByLabelText("Project hiện tại"), {
+      target: { value: other.id },
+    });
     expect(screen.queryByText("4 GiB")).not.toBeInTheDocument();
     fireEvent.click(screen.getByRole("tab", { name: "Dung lượng" }));
     expect(await screen.findByText("1 GiB")).toBeInTheDocument();

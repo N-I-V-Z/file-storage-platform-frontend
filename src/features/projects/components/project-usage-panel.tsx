@@ -1,5 +1,6 @@
 "use client";
 
+import { motion, useReducedMotion } from "framer-motion";
 import { useProjectUsage } from "../hooks/use-project-usage";
 import { useProjectUsageBreakdown } from "../hooks/use-project-usage-breakdown";
 import { formatBytes, usagePercent } from "../usage-format";
@@ -14,6 +15,26 @@ export function ProjectUsagePanel({
   const usageQuery = useProjectUsage(userId, projectId);
   const breakdownQuery = useProjectUsageBreakdown(userId, projectId);
   const usage = usageQuery.data;
+  const reduceMotion = useReducedMotion();
+  const breakdown = breakdownQuery.data;
+  const quota = usage ? BigInt(usage.quotaBytes) : BigInt(0);
+  const segments = breakdown
+    ? [
+        { label: "Tệp", value: BigInt(breakdown.readyBytes), color: "#2563eb" },
+        {
+          label: "Thùng rác",
+          value: BigInt(breakdown.trashBytes),
+          color: "#f59e0b",
+        },
+        {
+          label: "Giữ chỗ",
+          value: BigInt(breakdown.pendingBytes),
+          color: "#94a3b8",
+        },
+      ]
+    : usage
+      ? [{ label: "Đã dùng", value: BigInt(usage.usedBytes), color: "#2563eb" }]
+      : [];
 
   return (
     <section className="usage-section" aria-labelledby="usage-heading">
@@ -59,11 +80,24 @@ export function ProjectUsagePanel({
               BigInt(usage.quotaBytes),
             )}
           >
-            <span
-              style={{
-                width: `${usagePercent(BigInt(usage.usedBytes), BigInt(usage.quotaBytes))}%`,
-              }}
-            />
+            {segments.map((segment) => (
+              <motion.span
+                key={segment.label}
+                title={`${segment.label}: ${formatBytes(segment.value)}`}
+                initial={false}
+                animate={{ width: `${usagePercent(segment.value, quota)}%` }}
+                transition={reduceMotion ? { duration: 0 } : { duration: 0.3 }}
+                style={{ backgroundColor: segment.color }}
+              />
+            ))}
+          </div>
+          <div className="usage-legend">
+            {segments.map((segment) => (
+              <span key={segment.label}>
+                <i style={{ backgroundColor: segment.color }} />
+                {segment.label}: {formatBytes(segment.value)}
+              </span>
+            ))}
           </div>
           <p className="usage-reserved">
             Đang giữ chỗ: {formatBytes(BigInt(usage.reservedBytes))}

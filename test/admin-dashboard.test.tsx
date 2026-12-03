@@ -44,6 +44,8 @@ it("hides reports from a non-admin user without fetching them", () => {
   vi.mocked(useAuth).mockReturnValue({
     user: { id: "user", email: "user@example.com", role: "USER" },
     pending: false,
+    connectionError: false,
+    retrySession: vi.fn(),
     login: vi.fn(),
     logout: vi.fn(),
   });
@@ -60,6 +62,8 @@ it("shows only read-only report data and pages projects independently", async ()
   vi.mocked(useAuth).mockReturnValue({
     user: { id: "admin", email: "admin@example.com", role: "ADMIN" },
     pending: false,
+    connectionError: false,
+    retrySession: vi.fn(),
     login: vi.fn(),
     logout: vi.fn(),
   });
@@ -109,6 +113,8 @@ it("offers retry when a report fails", async () => {
   vi.mocked(useAuth).mockReturnValue({
     user: { id: "admin", email: "admin@example.com", role: "ADMIN" },
     pending: false,
+    connectionError: false,
+    retrySession: vi.fn(),
     login: vi.fn(),
     logout: vi.fn(),
   });
