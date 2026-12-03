@@ -17,11 +17,12 @@ export function CodeBlock({ code, label }: { code: string; label: string }) {
   }
 
   return (
-    <div className="reference-code">
-      <div className="reference-code-head">
+    <div className="my-[18px] overflow-hidden rounded-[11px] border border-[#253145] bg-[#0b1120] text-blue-100">
+      <div className="flex min-h-[42px] items-center justify-between border-b border-[#253145] px-[14px] text-xs text-[#a8b8d0]">
         <span>{label}</span>
         <button
           type="button"
+          className="inline-flex items-center gap-1.5 text-xs text-blue-200 transition-colors hover:text-white"
           onClick={() => void copy()}
           aria-label={`Sao chép ${label}`}
         >
@@ -33,7 +34,7 @@ export function CodeBlock({ code, label }: { code: string; label: string }) {
           {copied ? "Đã sao chép" : "Sao chép"}
         </button>
       </div>
-      <pre>
+      <pre className="m-0 overflow-auto p-[18px] font-mono text-xs leading-[1.7]">
         <code>{code}</code>
       </pre>
     </div>

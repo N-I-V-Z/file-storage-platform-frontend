@@ -1,5 +1,7 @@
 "use client";
 
+import { uiStyles } from "@/src/components/ui/tailwind-styles";
+
 import Image from "next/image";
 import { useEffect, useRef, useState } from "react";
 import { fetchPreview } from "../api/download.api";
@@ -45,15 +47,15 @@ export function FilePreview({
 
   return (
     <section
-      className="file-preview"
+      className="mt-4 rounded-[9px] border border-slate-200 bg-white p-4"
       aria-label={`Xem trước ${file.originalName}`}
     >
-      <div className="file-preview-heading">
+      <div className="mb-[14px] flex flex-wrap justify-between gap-2.5 text-[13px]">
         <strong>{file.originalName}</strong>
         <button
           ref={closeButton}
           type="button"
-          className="text-action"
+          className={uiStyles.textAction}
           onClick={onClose}
         >
           Đóng xem trước
@@ -65,16 +67,22 @@ export function FilePreview({
         <Image
           unoptimized
           src={url}
+          className="block max-h-[70vh] w-full object-contain"
           alt={file.originalName}
           width={960}
           height={640}
         />
       ) : null}
       {url && file.contentType === "application/pdf" ? (
-        <iframe src={url} title={`Xem trước ${file.originalName}`} />
+        <iframe
+          className="block min-h-[480px] max-h-[70vh] w-full border-0 object-contain"
+          src={url}
+          title={`Xem trước ${file.originalName}`}
+        />
       ) : null}
       {url && file.contentType === "video/mp4" ? (
         <video
+          className="block max-h-[70vh] w-full object-contain"
           src={url}
           controls
           preload="metadata"

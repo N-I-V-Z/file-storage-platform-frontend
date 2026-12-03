@@ -1,5 +1,7 @@
 "use client";
 
+import { uiStyles } from "@/src/components/ui/tailwind-styles";
+
 import { zodResolver } from "@hookform/resolvers/zod";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
@@ -57,8 +59,12 @@ export function AuthForm({ mode }: { mode: "login" | "register" }) {
   }
 
   return (
-    <form noValidate onSubmit={handleSubmit(onSubmit)} className="auth-form">
-      <div className="field">
+    <form
+      noValidate
+      onSubmit={handleSubmit(onSubmit)}
+      className="flex flex-col gap-[21px]"
+    >
+      <div className={uiStyles.field}>
         <label htmlFor="email">Email</label>
         <input
           id="email"
@@ -70,18 +76,19 @@ export function AuthForm({ mode }: { mode: "login" | "register" }) {
           {...register("email")}
         />
         {errors.email && (
-          <p id="email-error" className="field-error" role="alert">
+          <p id="email-error" className={uiStyles.fieldError} role="alert">
             {errors.email.message}
           </p>
         )}
       </div>
-      <div className="field">
-        <div className="field-heading">
+      <div className={uiStyles.field}>
+        <div className={uiStyles.fieldHeading}>
           <label htmlFor="password">Mật khẩu</label>
           {mode === "register" && <span>Ít nhất 12 ký tự</span>}
         </div>
-        <div className="password-control">
+        <div className="relative">
           <input
+            className="!pr-12"
             id="password"
             type={showPassword ? "text" : "password"}
             autoComplete={
@@ -94,6 +101,7 @@ export function AuthForm({ mode }: { mode: "login" | "register" }) {
           />
           <button
             type="button"
+            className="absolute top-1/2 right-[7px] grid size-[34px] -translate-y-1/2 place-items-center rounded-md text-slate-600 transition-colors hover:bg-blue-50 hover:text-blue-600"
             aria-label={showPassword ? "Ẩn mật khẩu" : "Hiện mật khẩu"}
             aria-pressed={showPassword}
             onClick={() => setShowPassword((value) => !value)}
@@ -107,18 +115,18 @@ export function AuthForm({ mode }: { mode: "login" | "register" }) {
         </div>
         {mode === "register" && (
           <div
-            className="password-strength"
+            className="mt-[9px]"
             aria-label={`Độ mạnh mật khẩu: ${strength} trên 4`}
           >
-            <div>
+            <div className="grid grid-cols-4 gap-[5px]">
               {[1, 2, 3, 4].map((level) => (
                 <span
                   key={level}
-                  className={strength >= level ? "filled" : ""}
+                  className={`h-1 rounded-[9px] ${strength >= level ? "bg-blue-600" : "bg-slate-200"}`}
                 />
               ))}
             </div>
-            <small>
+            <small className="mt-[7px] block text-[11px] text-slate-600">
               {password
                 ? strength >= 3
                   ? "Mật khẩu khá mạnh"
@@ -128,19 +136,19 @@ export function AuthForm({ mode }: { mode: "login" | "register" }) {
           </div>
         )}
         {errors.password && (
-          <p id="password-error" className="field-error" role="alert">
+          <p id="password-error" className={uiStyles.fieldError} role="alert">
             {errors.password.message}
           </p>
         )}
       </div>
       {serverError && (
-        <p className="form-error" role="alert">
+        <p className={uiStyles.formError} role="alert">
           {serverError}
         </p>
       )}
       <button
         type="submit"
-        className="button button-primary"
+        className={`${uiStyles.buttonPrimary} mt-[7px] w-full`}
         disabled={pending || isSubmitting}
         aria-busy={pending || isSubmitting}
       >
@@ -152,9 +160,12 @@ export function AuthForm({ mode }: { mode: "login" | "register" }) {
               ? "Đăng nhập"
               : "Tạo tài khoản"}
       </button>
-      <p className="form-switch">
+      <p className="mt-1.5 text-center text-[13px] text-slate-600">
         {mode === "login" ? "Chưa có tài khoản?" : "Đã có tài khoản?"}{" "}
-        <Link href={mode === "login" ? "/register" : "/login"}>
+        <Link
+          className="font-bold text-blue-600 hover:underline"
+          href={mode === "login" ? "/register" : "/login"}
+        >
           {mode === "login" ? "Đăng ký" : "Đăng nhập"}
         </Link>
       </p>

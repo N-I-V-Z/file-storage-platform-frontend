@@ -1,3 +1,4 @@
+import { uiStyles } from "@/src/components/ui/tailwind-styles";
 import type { Metadata } from "next";
 import { ArrowDownToLine, KeyRound, Server, UploadCloud } from "lucide-react";
 import { CodeBlock } from "@/src/features/docs/components/code-block";
@@ -11,6 +12,8 @@ import { readEnvironment } from "@/src/lib/env";
 const title = "Tích hợp API lưu trữ | File Storage Platform";
 const description =
   "Hướng dẫn tích hợp File Storage Platform vào ứng dụng bên thứ ba bằng API key: kiểm tra project, upload và download tệp.";
+const docsSectionClass =
+  "scroll-mt-[30px] border-b border-slate-200 py-[46px] [&>h2]:my-[10px_20px] [&>h2]:text-[clamp(24px,2.7vw,32px)] [&_p]:text-sm [&_p]:leading-[1.75] [&_p]:text-slate-600";
 
 export const metadata: Metadata = {
   title: { absolute: title },
@@ -33,26 +36,32 @@ export default function DocsPage() {
 
   return (
     <DocsShell>
-      <header className="reference-intro" id="bat-dau">
-        <span className="eyebrow">DEVELOPER DOCS / API KEY</span>
-        <h1>Kết nối ứng dụng của bạn với dịch vụ lưu trữ.</h1>
-        <p>
+      <header className="border-b border-slate-200 pt-5 pb-12" id="bat-dau">
+        <span className={uiStyles.eyebrow}>DEVELOPER DOCS / API KEY</span>
+        <h1 className="my-4 max-w-[790px] text-[clamp(34px,4.4vw,58px)] leading-[1.1] max-[650px]:text-[34px]">
+          Kết nối ứng dụng của bạn với dịch vụ lưu trữ.
+        </h1>
+        <p className="max-w-[680px] text-base leading-[1.7] text-slate-600">
           Dùng API key của một project để upload và tải tệp từ backend của ứng
           dụng. Tạo project và cấp key trong dashboard, sau đó tích hợp bốn thao
           tác bên dưới. Mỗi key chỉ truy cập project và scope đã được cấp.
         </p>
-        <div className="reference-base-url">
-          <span>API BASE URL</span>
-          <code>{baseUrl}</code>
+        <div className="mt-7 flex flex-wrap items-center gap-x-5 gap-y-2.5 rounded-[10px] border border-slate-200 bg-white px-4 py-[13px]">
+          <span className="font-mono text-[11px] font-bold text-slate-600">
+            API BASE URL
+          </span>
+          <code className="[overflow-wrap:anywhere] text-xs text-blue-700">
+            {baseUrl}
+          </code>
         </div>
       </header>
 
-      <section className="quickstart" aria-labelledby="quickstart-title">
-        <span className="eyebrow">TRƯỚC KHI GỌI API</span>
+      <section className={docsSectionClass} aria-labelledby="quickstart-title">
+        <span className={uiStyles.eyebrow}>TRƯỚC KHI GỌI API</span>
         <h2 id="quickstart-title">Chuẩn bị ba giá trị</h2>
-        <div className="quickstart-steps">
+        <div className="my-[27px] grid gap-[13px] min-[651px]:grid-cols-3 [&_article]:rounded-xl [&_article]:border [&_article]:border-slate-200 [&_article]:bg-white [&_article]:p-[19px] [&_article]:shadow-[0_1px_3px_rgba(15,23,42,0.04)] [&_h3]:mt-4 [&_h3]:mb-[7px] [&_h3]:text-[15px]">
           <article>
-            <span className="quickstart-icon">
+            <span className="inline-grid size-9 place-items-center rounded-[9px] bg-blue-50 text-blue-600">
               <Server size={20} strokeWidth={1.5} />
             </span>
             <h3>API URL</h3>
@@ -62,7 +71,7 @@ export default function DocsPage() {
             </p>
           </article>
           <article>
-            <span className="quickstart-icon">
+            <span className="inline-grid size-9 place-items-center rounded-[9px] bg-blue-50 text-blue-600">
               <KeyRound size={20} strokeWidth={1.5} />
             </span>
             <h3>Project ID và API key</h3>
@@ -73,7 +82,7 @@ export default function DocsPage() {
             </p>
           </article>
           <article>
-            <span className="quickstart-icon">
+            <span className="inline-grid size-9 place-items-center rounded-[9px] bg-blue-50 text-blue-600">
               <UploadCloud size={20} strokeWidth={1.5} />
             </span>
             <h3>Lưu file ID</h3>
@@ -96,8 +105,8 @@ export FILE_STORAGE_FILE_ID="<file-uuid>"`}
         />
       </section>
 
-      <section className="reference-tutorial" id="endpoint">
-        <span className="eyebrow">API REFERENCE / API KEY ONLY</span>
+      <section className={docsSectionClass} id="endpoint">
+        <span className={uiStyles.eyebrow}>API REFERENCE / API KEY ONLY</span>
         <h2>Bốn thao tác dành cho ứng dụng bên thứ ba</h2>
         <p>
           Upload nhận PNG, JPEG, WebP, PDF, MP4 và ZIP; giới hạn mặc định là 512
@@ -107,19 +116,21 @@ export FILE_STORAGE_FILE_ID="<file-uuid>"`}
         </p>
         {integrationEndpoints.map((endpoint) => (
           <article
-            className="reference-endpoint"
+            className="scroll-mt-5 border-b border-slate-200 pt-[34px] pb-[38px]"
             key={`${endpoint.method}-${endpoint.path}`}
           >
-            <div className="reference-endpoint-heading">
+            <div className="flex items-center gap-[11px]">
               <span
-                className={`method method-${endpoint.method.toLowerCase()}`}
+                className={`inline-block rounded-[5px] px-1.5 py-1 font-mono text-[10px] font-extrabold ${endpoint.method === "POST" ? "bg-green-100 text-green-800" : "bg-blue-100 text-blue-700"}`}
               >
                 {endpoint.method}
               </span>
               <h3>{endpoint.title}</h3>
             </div>
-            <code className="reference-path">{endpoint.path}</code>
-            <dl className="reference-parameters">
+            <code className="my-[12px_23px] block [overflow-wrap:anywhere] text-[13px] text-blue-700">
+              {endpoint.path}
+            </code>
+            <dl className="m-0 grid overflow-hidden rounded-[9px] border border-slate-200 [&>div]:grid [&>div]:gap-[13px] [&>div]:border-b [&>div]:border-slate-200 [&>div]:bg-white [&>div]:px-[15px] [&>div]:py-3 [&>div]:text-[13px] [&>div]:leading-[1.6] [&>div]:last:border-b-0 [&>div]:min-[651px]:grid-cols-[124px_minmax(0,1fr)] [&_dt]:font-bold [&_dt]:text-slate-900 [&_dd]:m-0 [&_dd]:[overflow-wrap:anywhere] [&_dd]:text-slate-600">
               <div>
                 <dt>Scope cần có</dt>
                 <dd>
@@ -221,8 +232,8 @@ export FILE_STORAGE_FILE_ID="<file-uuid>"`}
         ))}
       </section>
 
-      <section className="reference-tutorial" id="phan-hoi">
-        <span className="eyebrow">RESPONSE & XỬ LÝ LỖI</span>
+      <section className={docsSectionClass} id="phan-hoi">
+        <span className={uiStyles.eyebrow}>RESPONSE & XỬ LÝ LỖI</span>
         <h2>Đọc phản hồi đúng định dạng</h2>
         <p>
           Các thao tác JSON thành công trả <code>success: true</code>,{" "}
@@ -252,8 +263,8 @@ export FILE_STORAGE_FILE_ID="<file-uuid>"`}
         </p>
       </section>
 
-      <section className="reference-tutorial" id="ai-skill">
-        <span className="eyebrow">AI CODING / TÀI LIỆU MÁY ĐỌC</span>
+      <section className={docsSectionClass} id="ai-skill">
+        <span className={uiStyles.eyebrow}>AI CODING / TÀI LIỆU MÁY ĐỌC</span>
         <h2>Đưa contract tích hợp vào AI coding</h2>
         <p>
           File chỉ mô tả các endpoint API key ở trên, không chứa key thật. Khi
@@ -262,7 +273,7 @@ export FILE_STORAGE_FILE_ID="<file-uuid>"`}
           <code>FILE_STORAGE_API_KEY</code> qua môi trường an toàn của công cụ.
         </p>
         <a
-          className="button button-primary"
+          className={uiStyles.buttonPrimary}
           href="/file-storage-platform-skill.md"
           download="file-storage-platform-skill.md"
         >

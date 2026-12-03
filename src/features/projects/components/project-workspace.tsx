@@ -1,5 +1,7 @@
 "use client";
 
+import { uiStyles } from "@/src/components/ui/tailwind-styles";
+
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { useRef, useState, type KeyboardEvent } from "react";
@@ -138,23 +140,36 @@ export function ProjectWorkspace({ userId }: { userId: string }) {
   }
 
   return (
-    <section id="projects" className="workspace-layout" aria-label="Projects">
+    <section
+      id="projects"
+      className="grid grid-cols-[240px_minmax(0,1fr)] items-stretch max-[850px]:grid-cols-1"
+      aria-label="Projects"
+    >
       <AppSidebar current="workspace">
-        <div className="rail-heading">
-          <h2>Projects</h2>
-          <span>{projects.length}</span>
+        <div className="flex items-center justify-between gap-3 px-2 pt-2.5 pb-2">
+          <h2 className="m-0 text-xs font-semibold tracking-[0.11em] text-slate-600 uppercase">
+            Projects
+          </h2>
+          <span className="font-mono text-xs font-semibold text-slate-600">
+            {projects.length}
+          </span>
         </div>
         {projectsQuery.isPending ? (
-          <p className="rail-message" role="status">
+          <p
+            className="mx-2 mb-3 text-[13px] leading-[1.5] text-slate-600"
+            role="status"
+          >
             Đang tải project...
           </p>
         ) : null}
         {projectsQuery.isError && !projectsQuery.data ? (
-          <div className="rail-message">
-            <p role="alert">Không thể tải project.</p>
+          <div className="mx-2 mb-3 text-[13px] leading-[1.5] text-slate-600">
+            <p className="mb-[7px]" role="alert">
+              Không thể tải project.
+            </p>
             <button
               type="button"
-              className="text-action"
+              className={uiStyles.textAction}
               onClick={() => void projectsQuery.refetch()}
             >
               Thử lại
@@ -162,15 +177,21 @@ export function ProjectWorkspace({ userId }: { userId: string }) {
           </div>
         ) : null}
         {projectsQuery.isSuccess && projects.length === 0 ? (
-          <p className="rail-message">Chưa có project nào</p>
+          <p className="mx-2 mb-3 text-[13px] leading-[1.5] text-slate-600">
+            Chưa có project nào
+          </p>
         ) : null}
         {projects.length > 0 ? (
-          <div className="project-switcher">
-            <label htmlFor="project-switcher">
+          <div className="px-2">
+            <label
+              htmlFor="project-switcher"
+              className="my-[4px_8px] flex items-center gap-1.5 text-[11px] font-bold text-slate-600"
+            >
               <FolderOpen size={16} strokeWidth={1.5} /> Project hiện tại
             </label>
             <select
               id="project-switcher"
+              className="block min-h-[42px] w-full rounded-lg border border-slate-200 bg-slate-50 px-2.5 text-[13px] font-bold text-slate-900"
               value={selected?.id ?? ""}
               disabled={keyIssuing}
               onChange={(event) => selectProject(event.target.value)}
@@ -186,7 +207,7 @@ export function ProjectWorkspace({ userId }: { userId: string }) {
         <button
           ref={createTrigger}
           type="button"
-          className="button button-outline rail-create"
+          className={`${uiStyles.buttonOutline} mx-2 mt-[9px] !min-h-[42px] !w-[calc(100%-16px)] !justify-start !gap-[7px] !px-2.5`}
           disabled={keyIssuing}
           onClick={() => {
             setFormError("");
@@ -201,38 +222,45 @@ export function ProjectWorkspace({ userId }: { userId: string }) {
           <form
             id="create-project-form"
             noValidate
-            className="rail-form"
+            className="mx-1 mt-[14px] mb-0.5 grid gap-[9px]"
             onSubmit={handleSubmit(submit)}
           >
-            <label htmlFor="project-name">Tên project</label>
+            <label htmlFor="project-name" className="text-xs font-bold">
+              Tên project
+            </label>
             <input
               id="project-name"
+              className="h-[42px] w-full rounded-lg border border-slate-300 px-[11px] aria-invalid:border-red-600"
               autoFocus
               aria-invalid={Boolean(errors.name)}
               aria-describedby={errors.name ? "project-name-error" : undefined}
               {...register("name")}
             />
             {errors.name && (
-              <p id="project-name-error" className="field-error" role="alert">
+              <p
+                id="project-name-error"
+                className={uiStyles.fieldError}
+                role="alert"
+              >
                 {errors.name.message}
               </p>
             )}
             {formError && (
-              <p className="form-error" role="alert">
+              <p className={uiStyles.formError} role="alert">
                 {formError}
               </p>
             )}
-            <div className="form-actions">
+            <div className={uiStyles.formActions}>
               <button
                 type="button"
-                className="button button-outline"
+                className={uiStyles.buttonOutline}
                 onClick={cancelCreate}
               >
                 Hủy
               </button>
               <button
                 type="submit"
-                className="button button-primary"
+                className={uiStyles.buttonPrimary}
                 disabled={createMutation.isPending || keyIssuing}
                 aria-busy={createMutation.isPending}
               >
@@ -242,7 +270,7 @@ export function ProjectWorkspace({ userId }: { userId: string }) {
           </form>
         ) : null}
       </AppSidebar>
-      <div className="project-detail">
+      <div className="min-h-screen min-w-0 bg-slate-50 px-[clamp(20px,3.5vw,56px)] pb-20 max-[850px]:min-h-0">
         <AppTopbar section="Workspace" project={selected?.name} />
         <p className="sr-only" role="status">
           {selected
@@ -251,14 +279,16 @@ export function ProjectWorkspace({ userId }: { userId: string }) {
         </p>
         {selected ? (
           <>
-            <div className="detail-heading">
+            <div className="flex items-center justify-between gap-5 max-[620px]:flex-col max-[620px]:items-start max-[620px]:gap-2.5">
               <div>
-                <span className="eyebrow">PROJECT ĐANG CHỌN</span>
-                <h2>{selected.name}</h2>
+                <span className={uiStyles.eyebrow}>PROJECT ĐANG CHỌN</span>
+                <h2 className="mt-2 text-[clamp(28px,3vw,38px)] tracking-[-0.045em] [overflow-wrap:anywhere]">
+                  {selected.name}
+                </h2>
               </div>
               <button
                 type="button"
-                className="project-id project-id-copy"
+                className="inline-flex cursor-pointer items-center gap-[7px] rounded-[7px] border border-slate-200 bg-white px-2.5 py-2 font-mono text-[11px] text-slate-600 transition-colors hover:border-blue-600 hover:text-blue-600 [overflow-wrap:anywhere]"
                 onClick={() => void copyProjectId(selected.id)}
                 aria-label="Sao chép ID project"
                 title="Sao chép ID project"
@@ -273,7 +303,7 @@ export function ProjectWorkspace({ userId }: { userId: string }) {
               projectId={selected.id}
             />
             <div
-              className="project-tabs"
+              className="mt-[25px] flex w-fit max-w-full gap-[5px] overflow-x-auto rounded-[10px] bg-[#eaf0f8] p-[5px] [scrollbar-width:thin]"
               role="tablist"
               aria-label={`Quản lý ${selected.name}`}
             >
@@ -285,6 +315,7 @@ export function ProjectWorkspace({ userId }: { userId: string }) {
                   }}
                   id={`project-tab-${tab.id}`}
                   type="button"
+                  className="relative isolate min-h-[38px] shrink-0 rounded-[7px] px-[15px] text-[13px] font-bold whitespace-nowrap text-slate-600 transition-colors hover:bg-blue-50 hover:text-blue-700 aria-selected:text-blue-700 disabled:cursor-not-allowed disabled:opacity-50"
                   role="tab"
                   aria-selected={activeTab === tab.id}
                   aria-controls="project-tab-panel"
@@ -295,7 +326,7 @@ export function ProjectWorkspace({ userId }: { userId: string }) {
                 >
                   {activeTab === tab.id && (
                     <motion.span
-                      className="project-tab-indicator"
+                      className="absolute inset-0 -z-10 rounded-[7px] bg-white shadow-[0_1px_3px_rgba(15,23,42,0.1)]"
                       layoutId="active-project-tab"
                       transition={
                         reduceMotion
@@ -304,7 +335,7 @@ export function ProjectWorkspace({ userId }: { userId: string }) {
                       }
                     />
                   )}
-                  <span className="project-tab-label">{tab.label}</span>
+                  <span className="relative z-[1]">{tab.label}</span>
                 </button>
               ))}
             </div>
@@ -312,7 +343,7 @@ export function ProjectWorkspace({ userId }: { userId: string }) {
               id="project-tab-panel"
               role="tabpanel"
               aria-labelledby={`project-tab-${activeTab}`}
-              className="project-tab-panel"
+              className="min-w-0 pt-5 [&>section]:mt-0 [&>section]:rounded-[10px] [&>section]:border [&>section]:border-slate-200 [&>section]:bg-white [&>section]:p-[clamp(18px,2.5vw,26px)] [&>section]:shadow-[0_1px_3px_rgba(15,23,42,0.04)]"
               tabIndex={0}
             >
               {activeTab === "files" && (
@@ -353,9 +384,9 @@ export function ProjectWorkspace({ userId }: { userId: string }) {
             </div>
           </>
         ) : (
-          <div className="project-empty">
+          <div className="flex min-h-[320px] flex-col items-center justify-center gap-2.5 text-center [&_h2]:mt-[9px] [&_h2]:text-[23px] [&_h2]:tracking-[-0.035em] [&_p]:m-0 [&_p]:max-w-[340px] [&_p]:text-sm [&_p]:leading-[1.6] [&_p]:text-slate-600">
             <FolderOpen
-              className="coming-icon"
+              className="grid size-[54px] place-items-center rounded-xl bg-[#e9efff] text-[27px] text-blue-600"
               size={38}
               strokeWidth={1.5}
               aria-hidden="true"

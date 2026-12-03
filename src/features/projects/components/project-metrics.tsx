@@ -59,13 +59,24 @@ export function ProjectMetrics({
   ];
 
   return (
-    <div className="project-metrics" aria-label="Tổng quan project">
+    <div
+      className="mt-[26px] mb-[7px] grid gap-3 min-[621px]:grid-cols-3"
+      aria-label="Tổng quan project"
+    >
       {metrics.map(({ label, value, icon: Icon, pending }) => (
-        <div key={label} className="project-metric">
-          <span>
+        <div
+          key={label}
+          className="grid min-w-0 gap-[11px] rounded-[10px] border border-slate-200 bg-white px-[18px] py-[17px] shadow-[0_1px_3px_rgba(15,23,42,0.04)] max-[620px]:grid-cols-[1fr_auto] max-[620px]:items-center max-[620px]:gap-2.5"
+        >
+          <span className="flex items-center gap-2 text-xs text-slate-600 [&_svg]:text-blue-600">
             <Icon size={18} strokeWidth={1.5} aria-hidden="true" /> {label}
           </span>
-          <strong aria-busy={pending}>{value}</strong>
+          <strong
+            className="text-[clamp(18px,2vw,25px)] font-bold tabular-nums max-[620px]:text-[19px]"
+            aria-busy={pending}
+          >
+            {value}
+          </strong>
         </div>
       ))}
     </div>

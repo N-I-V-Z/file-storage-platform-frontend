@@ -1,5 +1,7 @@
 "use client";
 
+import { uiStyles } from "@/src/components/ui/tailwind-styles";
+
 import { useQueryClient } from "@tanstack/react-query";
 import { useEffect, useRef, useState } from "react";
 import { projectKeys } from "@/src/features/projects/api/projects.keys";
@@ -194,15 +196,15 @@ export function UploadPanel({
   }
 
   return (
-    <div className="upload-panel">
-      <label htmlFor="upload-files">
+    <div className="mt-5">
+      <label htmlFor="upload-files" className="mb-2 block text-xs font-bold">
         Tải tệp vào{" "}
         {folderId && folderId !== "root"
           ? "folder đang chọn"
           : "project (chưa phân loại)"}
       </label>
       <div
-        className="upload-drop"
+        className="rounded-[9px] border border-dashed border-slate-300 bg-slate-50 p-[22px] transition-[transform,border-color,box-shadow] duration-200 data-[dragging=true]:scale-[1.01] data-[dragging=true]:border-blue-600 data-[dragging=true]:bg-[#eef3ff] data-[dragging=true]:shadow-[0_0_0_4px_rgba(37,99,235,0.12)] motion-reduce:transition-none motion-reduce:data-[dragging=true]:scale-100"
         data-dragging={dragging}
         onDragOver={(event) => {
           event.preventDefault();
@@ -215,12 +217,13 @@ export function UploadPanel({
           addFiles(event.dataTransfer.files);
         }}
       >
-        <p>
+        <p className="mb-2.5 text-xs text-slate-600">
           Kéo thả tệp vào đây hoặc chọn nhiều tệp. PNG, JPEG, WebP, PDF, MP4,
           ZIP; tối đa 512 MiB/tệp.
         </p>
         <input
           id="upload-files"
+          className="max-w-full text-xs"
           type="file"
           multiple
           accept="image/png,image/jpeg,image/webp,application/pdf,video/mp4,application/zip"
@@ -231,11 +234,19 @@ export function UploadPanel({
         />
       </div>
       {tasks.length ? (
-        <ul className="upload-tasks" aria-label="Tiến độ tải lên">
+        <ul
+          className="mt-3 grid list-none gap-2 p-0"
+          aria-label="Tiến độ tải lên"
+        >
           {tasks.map((task) => (
-            <li key={task.id}>
-              <strong>{task.file.name}</strong>
-              <span>
+            <li
+              key={task.id}
+              className="flex flex-wrap items-center gap-2 rounded-[7px] border border-slate-200 px-3 py-[9px] text-xs"
+            >
+              <strong className="[overflow-wrap:anywhere]">
+                {task.file.name}
+              </strong>
+              <span className="ml-auto text-slate-600">
                 {task.state === "queued"
                   ? "Đang chờ"
                   : task.state === "uploading"
@@ -247,7 +258,7 @@ export function UploadPanel({
               {task.state === "uploading" || task.state === "queued" ? (
                 <button
                   type="button"
-                  className="text-action"
+                  className={uiStyles.textAction}
                   onClick={() => cancel(task.id)}
                 >
                   Hủy {task.file.name}
@@ -256,7 +267,7 @@ export function UploadPanel({
               {task.state === "failed" || task.state === "cancelled" ? (
                 <button
                   type="button"
-                  className="text-action"
+                  className={uiStyles.textAction}
                   onClick={() => enqueue(task.id, task.file)}
                 >
                   Thử lại {task.file.name}
