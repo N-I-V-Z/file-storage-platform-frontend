@@ -1,5 +1,7 @@
 "use client";
 
+import { uiStyles } from "@/src/components/ui/tailwind-styles";
+
 import { useQueryClient } from "@tanstack/react-query";
 import { useEffect, useRef, useState } from "react";
 import { projectKeys } from "@/src/features/projects/api/projects.keys";
@@ -256,7 +258,7 @@ export function UploadPanel({
               {task.state === "uploading" || task.state === "queued" ? (
                 <button
                   type="button"
-                  className="text-action"
+                  className={uiStyles.textAction}
                   onClick={() => cancel(task.id)}
                 >
                   Hủy {task.file.name}
@@ -265,7 +267,7 @@ export function UploadPanel({
               {task.state === "failed" || task.state === "cancelled" ? (
                 <button
                   type="button"
-                  className="text-action"
+                  className={uiStyles.textAction}
                   onClick={() => enqueue(task.id, task.file)}
                 >
                   Thử lại {task.file.name}

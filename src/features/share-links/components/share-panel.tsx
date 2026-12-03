@@ -1,5 +1,7 @@
 "use client";
 
+import { uiStyles } from "@/src/components/ui/tailwind-styles";
+
 import { useEffect, useState } from "react";
 import { useQueryClient } from "@tanstack/react-query";
 import { ApiError } from "@/src/lib/http/api-client";
@@ -88,13 +90,13 @@ export function SharePanel({
     >
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <span className="eyebrow">TRUY CẬP CÓ THỜI HẠN</span>
+          <span className={uiStyles.eyebrow}>TRUY CẬP CÓ THỜI HẠN</span>
           <h4 className="mt-[5px] text-[17px] [overflow-wrap:anywhere]">
             Chia sẻ {file.originalName}
           </h4>
         </div>
         <button
-          className="button button-outline"
+          className={uiStyles.buttonOutline}
           type="button"
           onClick={onClose}
         >
@@ -122,7 +124,7 @@ export function SharePanel({
           <option value={168}>7 ngày</option>
         </select>
         <button
-          className="button button-primary"
+          className={uiStyles.buttonPrimary}
           type="button"
           disabled={busy}
           onClick={() => void create()}
@@ -144,7 +146,7 @@ export function SharePanel({
               onFocus={(event) => event.target.select()}
             />
             <button
-              className="button button-outline"
+              className={uiStyles.buttonOutline}
               type="button"
               onClick={() => void copy()}
             >
@@ -159,7 +161,7 @@ export function SharePanel({
         </p>
       ) : null}
       {error ? (
-        <p role="alert" className="form-error">
+        <p role="alert" className={uiStyles.formError}>
           {error}
         </p>
       ) : null}
@@ -197,7 +199,7 @@ export function SharePanel({
                 </span>
                 {active ? (
                   <button
-                    className="button button-outline"
+                    className={uiStyles.buttonOutline}
                     type="button"
                     disabled={busy}
                     onClick={() => void revoke(link.id)}

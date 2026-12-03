@@ -1,5 +1,7 @@
 "use client";
 
+import { uiStyles } from "@/src/components/ui/tailwind-styles";
+
 import { useRouter } from "next/navigation";
 import { useEffect, type ReactNode } from "react";
 import { useAuth } from "../hooks/use-auth";
@@ -33,7 +35,7 @@ export function GuestOnly({ children }: { children: ReactNode }) {
           </p>
           <button
             type="button"
-            className="button button-outline"
+            className={uiStyles.buttonOutline}
             onClick={retrySession}
           >
             Thử kết nối lại

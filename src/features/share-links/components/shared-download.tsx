@@ -1,5 +1,7 @@
 "use client";
 
+import { uiStyles } from "@/src/components/ui/tailwind-styles";
+
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { formatBytes } from "@/src/features/projects/usage-format";
@@ -64,7 +66,7 @@ export function SharedDownload() {
   return (
     <main className="grid flex-1 place-items-center bg-slate-50 px-5 py-12">
       <div className="w-[min(100%,540px)] rounded-[14px] border border-slate-200 bg-white p-[clamp(24px,5vw,40px)] shadow-[0_18px_55px_rgba(24,48,83,0.08)] [&_p]:text-slate-600">
-        <span className="eyebrow">FILE STORAGE PLATFORM / SHARE</span>
+        <span className={uiStyles.eyebrow}>FILE STORAGE PLATFORM / SHARE</span>
         <h1 className="my-3 text-[clamp(25px,4vw,36px)]">
           Tệp được chia sẻ với bạn
         </h1>
@@ -85,14 +87,14 @@ export function SharedDownload() {
         {file ? (
           <button
             type="button"
-            className="button button-primary mr-2 mt-2"
+            className={`${uiStyles.buttonPrimary} mr-2 mt-2`}
             disabled={busy}
             onClick={() => void download()}
           >
             {busy ? "Đang tải..." : "Tải tệp xuống"}
           </button>
         ) : null}
-        <Link className="button button-outline mr-2 mt-2" href="/">
+        <Link className={`${uiStyles.buttonOutline} mr-2 mt-2`} href="/">
           Về trang chủ
         </Link>
       </div>

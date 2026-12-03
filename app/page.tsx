@@ -1,3 +1,4 @@
+import { uiStyles } from "@/src/components/ui/tailwind-styles";
 import Link from "next/link";
 import type { Metadata } from "next";
 import { PublicHeader } from "@/src/features/auth/components/public-header";
@@ -44,7 +45,7 @@ export const metadata: Metadata = {
 export default function Home() {
   const apiBaseUrl = readEnvironment(process.env).publicApiBaseUrl;
   return (
-    <main className="site-shell">
+    <main className={uiStyles.siteShell}>
       <PublicHeader />
       <section
         className="mx-auto grid w-[min(calc(100%-64px),1220px)] flex-1 grid-cols-1 items-center gap-[35px] py-[45px_88px] min-[851px]:grid-cols-[1.04fr_0.96fr] min-[851px]:gap-[clamp(32px,5vw,72px)] min-[851px]:py-[64px_88px]"
@@ -58,7 +59,7 @@ export default function Home() {
         aria-labelledby="landing-flow-title"
       >
         <div className="max-w-[650px]">
-          <span className="eyebrow">BẮT ĐẦU TRONG BA BƯỚC</span>
+          <span className={uiStyles.eyebrow}>BẮT ĐẦU TRONG BA BƯỚC</span>
           <h2
             id="landing-flow-title"
             className="my-[15px] text-[clamp(30px,3.4vw,46px)] leading-[1.15] tracking-[-0.055em]"
@@ -102,7 +103,7 @@ export default function Home() {
         aria-labelledby="integration-title"
       >
         <div className="max-w-[520px]">
-          <span className="eyebrow">DÀNH CHO NHÀ PHÁT TRIỂN</span>
+          <span className={uiStyles.eyebrow}>DÀNH CHO NHÀ PHÁT TRIỂN</span>
           <h2
             id="integration-title"
             className="my-[15px] text-[clamp(30px,3.4vw,46px)] leading-[1.15] tracking-[-0.055em]"
@@ -113,7 +114,7 @@ export default function Home() {
             Tệp được giữ riêng tư; API key giới hạn theo project và quyền. Xem
             hướng dẫn để bắt đầu bằng giao diện hoặc tích hợp luồng upload.
           </p>
-          <Link className="button button-primary mt-5" href="/docs">
+          <Link className={`${uiStyles.buttonPrimary} mt-5`} href="/docs">
             Đọc hướng dẫn <span aria-hidden="true">↗</span>
           </Link>
         </div>

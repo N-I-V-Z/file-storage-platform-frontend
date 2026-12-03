@@ -1,5 +1,7 @@
 "use client";
 
+import { uiStyles } from "@/src/components/ui/tailwind-styles";
+
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
@@ -66,7 +68,7 @@ function reportError(retry: () => void) {
       <p role="alert" className="mb-2">
         Không thể tải báo cáo lúc này.
       </p>
-      <button type="button" className="text-action" onClick={retry}>
+      <button type="button" className={uiStyles.textAction} onClick={retry}>
         Thử lại
       </button>
     </div>
@@ -95,7 +97,7 @@ function Pagination({
       <div>
         <button
           type="button"
-          className="text-action"
+          className={uiStyles.textAction}
           disabled={page <= 1 || pending}
           onClick={() => onPage(page - 1)}
         >
@@ -103,7 +105,7 @@ function Pagination({
         </button>
         <button
           type="button"
-          className="text-action"
+          className={uiStyles.textAction}
           disabled={page >= pages || pending}
           onClick={() => onPage(page + 1)}
         >
@@ -129,12 +131,12 @@ function AdminReports({ userId }: { userId: string }) {
       >
         <div className={headingClass}>
           <div>
-            <span className="eyebrow">BÁO CÁO / TỔNG QUAN</span>
+            <span className={uiStyles.eyebrow}>BÁO CÁO / TỔNG QUAN</span>
             <h2 id="admin-overview-heading">Toàn hệ thống</h2>
           </div>
           <button
             type="button"
-            className="icon-action"
+            className={uiStyles.iconAction}
             aria-label="Làm mới tổng quan"
             title="Làm mới tổng quan"
             onClick={() => void overview.refetch()}
@@ -201,12 +203,12 @@ function AdminReports({ userId }: { userId: string }) {
       >
         <div className={headingClass}>
           <div>
-            <span className="eyebrow">BÁO CÁO / PROJECT</span>
+            <span className={uiStyles.eyebrow}>BÁO CÁO / PROJECT</span>
             <h2 id="admin-projects-heading">Danh sách project</h2>
           </div>
           <button
             type="button"
-            className="icon-action"
+            className={uiStyles.iconAction}
             aria-label="Làm mới projects"
             title="Làm mới projects"
             onClick={() => void projects.refetch()}
@@ -291,12 +293,12 @@ function AdminReports({ userId }: { userId: string }) {
       <section className={sectionClass} aria-labelledby="admin-audit-heading">
         <div className={headingClass}>
           <div>
-            <span className="eyebrow">BÁO CÁO / NHẬT KÝ</span>
+            <span className={uiStyles.eyebrow}>BÁO CÁO / NHẬT KÝ</span>
             <h2 id="admin-audit-heading">Hoạt động gần đây</h2>
           </div>
           <button
             type="button"
-            className="icon-action"
+            className={uiStyles.iconAction}
             aria-label="Làm mới hoạt động"
             title="Làm mới hoạt động"
             onClick={() => void audit.refetch()}
@@ -370,18 +372,18 @@ export function AdminDashboard() {
 
   if (connectionError && !user)
     return (
-      <main className="dashboard-error">
-        <div className="dashboard-error-card">
+      <main className={uiStyles.dashboardError}>
+        <div className={uiStyles.dashboardErrorCard}>
           <h1>Chưa xác minh được phiên</h1>
           <p>Kiểm tra kết nối, thử lại hoặc đăng nhập.</p>
           <button
             type="button"
-            className="button button-primary"
+            className={uiStyles.buttonPrimary}
             onClick={retrySession}
           >
             Thử kết nối lại
           </button>
-          <Link className="button button-outline" href="/login">
+          <Link className={uiStyles.buttonOutline} href="/login">
             Đăng nhập
           </Link>
         </div>
@@ -390,17 +392,17 @@ export function AdminDashboard() {
 
   if (pending || !user)
     return (
-      <main className="dashboard-loading" role="status">
+      <main className={uiStyles.dashboardLoading} role="status">
         Đang kiểm tra quyền truy cập...
       </main>
     );
   if (user.role !== "ADMIN")
     return (
-      <main className="dashboard-error">
-        <div className="dashboard-error-card">
+      <main className={uiStyles.dashboardError}>
+        <div className={uiStyles.dashboardErrorCard}>
           <h1>Không có quyền truy cập</h1>
           <p>Tài khoản này không có quyền xem báo cáo quản trị.</p>
-          <Link className="button button-primary" href="/dashboard">
+          <Link className={uiStyles.buttonPrimary} href="/dashboard">
             Về workspace
           </Link>
         </div>
@@ -412,7 +414,9 @@ export function AdminDashboard() {
       <AppSidebar current="admin" />
       <div className="min-w-0 px-[clamp(20px,3.5vw,56px)] pb-20">
         <AppTopbar section="Quản trị hệ thống" />
-        <span className="eyebrow mt-8 block">QUẢN TRỊ / BÁO CÁO</span>
+        <span className={`${uiStyles.eyebrow} mt-8 block`}>
+          QUẢN TRỊ / BÁO CÁO
+        </span>
         <h1 className="mt-[18px] mb-2.5 text-[clamp(34px,3.8vw,52px)] tracking-[-0.065em]">
           Tổng quan hệ thống.
         </h1>

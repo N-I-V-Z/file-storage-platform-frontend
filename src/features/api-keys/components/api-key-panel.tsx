@@ -1,5 +1,7 @@
 "use client";
 
+import { uiStyles } from "@/src/components/ui/tailwind-styles";
+
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { useEffect, useRef, useState } from "react";
@@ -198,7 +200,7 @@ export function ApiKeyPanel({
     >
       <div className="flex flex-wrap items-center justify-between gap-5 max-[520px]:flex-col max-[520px]:items-start">
         <div>
-          <span className="eyebrow">QUYỀN TRUY CẬP</span>
+          <span className={uiStyles.eyebrow}>QUYỀN TRUY CẬP</span>
           <h3
             id="keys-heading"
             className="mt-1.5 mb-1 text-[22px] tracking-[-0.04em]"
@@ -212,7 +214,7 @@ export function ApiKeyPanel({
         <button
           ref={createTrigger}
           type="button"
-          className="button button-primary min-h-[42px]"
+          className={`${uiStyles.buttonPrimary} min-h-[42px]`}
           disabled={Boolean(issued) || issuing}
           aria-expanded={creating}
           aria-controls="create-key-form"
@@ -238,18 +240,18 @@ export function ApiKeyPanel({
           <code className="block w-full select-all rounded-[7px] border border-[#c9d6f3] bg-white p-[15px] font-mono text-xs font-semibold [overflow-wrap:anywhere]">
             {issued.token}
           </code>
-          <div className="flex flex-wrap gap-[9px] [&_.button]:min-h-[42px]">
+          <div className="flex flex-wrap gap-[9px] [&_button]:min-h-[42px]">
             <button
               ref={copyButton}
               type="button"
-              className="button button-primary"
+              className={uiStyles.buttonPrimary}
               onClick={() => void copyToken()}
             >
               Sao chép key
             </button>
             <button
               type="button"
-              className="button button-outline"
+              className={uiStyles.buttonOutline}
               onClick={closeSecret}
             >
               Đã lưu key
@@ -270,7 +272,7 @@ export function ApiKeyPanel({
           noValidate
           onSubmit={handleSubmit(submit)}
         >
-          <div className="field">
+          <div className={uiStyles.field}>
             <label htmlFor="key-name">Tên API key</label>
             <input
               id="key-name"
@@ -281,7 +283,11 @@ export function ApiKeyPanel({
               {...register("name")}
             />
             {errors.name && (
-              <p className="field-error" id="key-name-error" role="alert">
+              <p
+                className={uiStyles.fieldError}
+                id="key-name-error"
+                role="alert"
+              >
                 {errors.name.message}
               </p>
             )}
@@ -313,12 +319,16 @@ export function ApiKeyPanel({
               </label>
             ))}
             {errors.scopes && (
-              <p className="field-error" id="key-scopes-error" role="alert">
+              <p
+                className={uiStyles.fieldError}
+                id="key-scopes-error"
+                role="alert"
+              >
                 {errors.scopes.message}
               </p>
             )}
           </fieldset>
-          <div className="field">
+          <div className={uiStyles.field}>
             <label htmlFor="key-expiration">Thời hạn</label>
             <select id="key-expiration" {...register("expiration")}>
               <option value="30">30 ngày</option>
@@ -328,14 +338,14 @@ export function ApiKeyPanel({
             </select>
           </div>
           {formError && (
-            <p className="form-error" role="alert">
+            <p className={uiStyles.formError} role="alert">
               {formError}
             </p>
           )}
-          <div className="form-actions">
+          <div className={uiStyles.formActions}>
             <button
               type="button"
-              className="button button-outline"
+              className={uiStyles.buttonOutline}
               disabled={issuing}
               onClick={() => {
                 setCreating(false);
@@ -348,7 +358,7 @@ export function ApiKeyPanel({
             </button>
             <button
               type="submit"
-              className="button button-primary"
+              className={uiStyles.buttonPrimary}
               disabled={issuing}
               aria-busy={issuing}
             >
@@ -383,7 +393,7 @@ export function ApiKeyPanel({
           </p>
           <button
             type="button"
-            className="text-action"
+            className={uiStyles.textAction}
             onClick={() => void keysQuery.refetch()}
           >
             Thử lại
@@ -435,7 +445,7 @@ export function ApiKeyPanel({
                   <button
                     id={`revoke-${key.id}`}
                     type="button"
-                    className="text-action whitespace-nowrap text-red-700"
+                    className={`${uiStyles.textAction} whitespace-nowrap text-red-700`}
                     onClick={() => {
                       setConfirmId(key.id);
                       setRevokeError("");
@@ -476,14 +486,14 @@ export function ApiKeyPanel({
                     truy cập ngay. Không thể hoàn tác.
                   </p>
                   {revokeError && (
-                    <p className="form-error m-0" role="alert">
+                    <p className={`${uiStyles.formError} m-0`} role="alert">
                       {revokeError}
                     </p>
                   )}
-                  <div className="form-actions">
+                  <div className={uiStyles.formActions}>
                     <button
                       type="button"
-                      className="button button-outline"
+                      className={uiStyles.buttonOutline}
                       disabled={revokeMutation.isPending}
                       onClick={() => {
                         returnFocusId.current = key.id;
@@ -495,7 +505,7 @@ export function ApiKeyPanel({
                     </button>
                     <button
                       type="button"
-                      className="button border-red-700 bg-red-700 text-white hover:border-red-800 hover:bg-red-800"
+                      className={uiStyles.buttonDanger}
                       disabled={revokeMutation.isPending}
                       aria-busy={revokeMutation.isPending}
                       onClick={() => void confirmRevoke(key)}
