@@ -84,6 +84,10 @@ describe("dashboard shell", () => {
     });
     render(<DashboardHome />);
     expect(replace).not.toHaveBeenCalledWith("/login");
+    expect(screen.getByRole("link", { name: "Đăng nhập" })).toHaveAttribute(
+      "href",
+      "/login",
+    );
     fireEvent.click(screen.getByRole("button", { name: "Thử kết nối lại" }));
     expect(retrySession).toHaveBeenCalledOnce();
   });

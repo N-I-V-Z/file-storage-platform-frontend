@@ -71,6 +71,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     const account = await apiClient.login(credentials);
     queryClient.clear();
     setUser(account);
+    setConnectionError(false);
   }
 
   async function logout() {

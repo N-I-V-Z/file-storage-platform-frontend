@@ -2380,6 +2380,28 @@ button {
   padding: 24px;
   color: var(--muted);
 }
+.auth-session-notice {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  margin-bottom: 24px;
+  padding: 14px 16px;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  background: var(--surface-soft);
+  color: var(--muted);
+  font-size: 13px;
+}
+.auth-session-notice p {
+  margin: 0;
+}
+@media (max-width: 600px) {
+  .auth-session-notice {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+}
 .hero-action-placeholder {
   display: block;
   width: 290px;

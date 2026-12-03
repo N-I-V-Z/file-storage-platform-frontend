@@ -22,22 +22,29 @@ export function PublicHeader() {
         <Link className="text-link" href="/docs">
           Hướng dẫn
         </Link>
-        {!pending &&
-          !connectionError &&
-          (user ? (
-            <Link className="button button-small" href="/dashboard">
-              Vào dashboard
+        {user ? (
+          <Link className="button button-small" href="/dashboard">
+            Vào dashboard
+          </Link>
+        ) : pending || connectionError ? (
+          <>
+            <Link className="text-link" href="/login">
+              Đăng nhập
             </Link>
-          ) : (
-            <>
-              <Link className="text-link guest-login-link" href="/login">
-                Đăng nhập
-              </Link>
-              <Link className="button button-small" href="/register">
-                Bắt đầu
-              </Link>
-            </>
-          ))}
+            <Link className="button button-small" href="/dashboard">
+              Vào workspace
+            </Link>
+          </>
+        ) : (
+          <>
+            <Link className="text-link guest-login-link" href="/login">
+              Đăng nhập
+            </Link>
+            <Link className="button button-small" href="/register">
+              Bắt đầu
+            </Link>
+          </>
+        )}
       </nav>
     </header>
   );

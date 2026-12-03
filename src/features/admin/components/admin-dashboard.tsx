@@ -357,8 +357,8 @@ export function AdminDashboard() {
     return (
       <main className="dashboard-error">
         <div className="dashboard-error-card">
-          <h1>Đang kết nối máy chủ</h1>
-          <p>Hãy thử lại khi máy chủ sẵn sàng.</p>
+          <h1>Chưa xác minh được phiên</h1>
+          <p>Kiểm tra kết nối, thử lại hoặc đăng nhập.</p>
           <button
             type="button"
             className="button button-primary"
@@ -366,6 +366,9 @@ export function AdminDashboard() {
           >
             Thử kết nối lại
           </button>
+          <Link className="button button-outline" href="/login">
+            Đăng nhập
+          </Link>
         </div>
       </main>
     );

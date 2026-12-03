@@ -9,9 +9,14 @@ export function PublicHeroActions() {
   return (
     <div className="hero-actions">
       {pending || connectionError ? (
-        <Link className="button button-outline" href="/docs">
-          Xem hướng dẫn
-        </Link>
+        <>
+          <Link className="button button-primary" href="/login">
+            Đăng nhập
+          </Link>
+          <Link className="button button-outline" href="/dashboard">
+            Vào workspace
+          </Link>
+        </>
       ) : (
         <>
           {user ? (

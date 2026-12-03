@@ -1,4 +1,4 @@
-import { cleanup, render, screen } from "@testing-library/react";
+import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { GuestOnly } from "../src/features/auth/components/guest-only";
 import { PublicHeader } from "../src/features/auth/components/public-header";
@@ -22,7 +22,7 @@ beforeEach(() => vi.clearAllMocks());
 afterEach(cleanup);
 
 describe("public navigation", () => {
-  it("hides guest actions until the session has been checked", () => {
+  it("keeps login and workspace reachable while the session is being checked", () => {
     vi.mocked(useAuth).mockReturnValue({ ...base, user: null, pending: true });
     render(
       <>
@@ -31,12 +31,40 @@ describe("public navigation", () => {
       </>,
     );
     expect(screen.getAllByRole("link", { name: "Hướng dẫn" })).toHaveLength(1);
-    expect(
-      screen.queryByRole("link", { name: "Đăng nhập" }),
-    ).not.toBeInTheDocument();
+    expect(screen.getAllByRole("link", { name: "Đăng nhập" })).toHaveLength(2);
+    expect(screen.getAllByRole("link", { name: "Vào workspace" })).toHaveLength(
+      2,
+    );
     expect(
       screen.queryByRole("link", { name: "Tạo tài khoản" }),
     ).not.toBeInTheDocument();
+  });
+
+  it("keeps the login form usable when session restoration fails", () => {
+    const retrySession = vi.fn();
+    vi.mocked(useAuth).mockReturnValue({
+      ...base,
+      user: null,
+      pending: false,
+      connectionError: true,
+      retrySession,
+    });
+    render(
+      <>
+        <PublicHeader />
+        <PublicHeroActions />
+        <GuestOnly>
+          <div>Login form</div>
+        </GuestOnly>
+      </>,
+    );
+    expect(screen.getByText("Login form")).toBeInTheDocument();
+    expect(screen.getAllByRole("link", { name: "Đăng nhập" })).toHaveLength(2);
+    expect(screen.getAllByRole("link", { name: "Vào workspace" })).toHaveLength(
+      2,
+    );
+    fireEvent.click(screen.getByRole("button", { name: "Thử kết nối lại" }));
+    expect(retrySession).toHaveBeenCalledOnce();
   });
 
   it("offers guest account actions after the session check", () => {

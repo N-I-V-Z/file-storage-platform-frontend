@@ -12,20 +12,6 @@ export function GuestOnly({ children }: { children: ReactNode }) {
     if (!pending && user) router.replace("/dashboard");
   }, [pending, user, router]);
 
-  if (connectionError && !user)
-    return (
-      <div className="auth-checking" role="alert">
-        <p>Máy chủ đang khởi động hoặc kết nối tạm thời gián đoạn.</p>
-        <button
-          type="button"
-          className="button button-outline"
-          onClick={retrySession}
-        >
-          Thử kết nối lại
-        </button>
-      </div>
-    );
-
   if (pending || user) {
     return (
       <p className="auth-checking" role="status">
@@ -34,5 +20,24 @@ export function GuestOnly({ children }: { children: ReactNode }) {
     );
   }
 
-  return children;
+  return (
+    <>
+      {connectionError && (
+        <div className="auth-session-notice" role="alert">
+          <p>
+            Không thể kiểm tra phiên hiện tại. Bạn vẫn có thể đăng nhập hoặc thử
+            lại.
+          </p>
+          <button
+            type="button"
+            className="button button-outline"
+            onClick={retrySession}
+          >
+            Thử kết nối lại
+          </button>
+        </div>
+      )}
+      {children}
+    </>
+  );
 }
