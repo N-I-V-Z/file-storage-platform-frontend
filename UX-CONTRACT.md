@@ -1,5 +1,7 @@
 # Project dashboard interaction contract
 
+The current dashboard places project selection, navigation, and user profile in a full-height app sidebar. On narrow viewports the sidebar opens as a dismissible drawer. The selected project's ID can be copied from a pill; its metrics use the file list total, usage response, and active key metadata. Activity is presented as a timeline with the same private fields described below. Temporary network/5xx errors during session restoration show a retry state without redirecting to login; a definitive 401 still clears the session.
+
 ## Public routes and project tabs
 
 `/login` and `/register` wait for the session check; signed-in users are redirected to `/dashboard` before a form appears. The landing page and `/docs` show guest actions only after that check, or a dashboard link for signed-in users. Project detail has five keyboard-operable tabs; Arrow, Home, and End change the active panel. Selecting another project returns to Tệp. During API key issuance, changing project or tab is disabled; switching away after issuance clears the revealed secret.
@@ -14,7 +16,7 @@
 
 ## Navigation and loading
 
-`/dashboard` checks the cookie session before showing account or project data. Its header links to the Projects and Tài khoản sections; the account section displays the signed-in email. The route shows a loading message during navigation and a generic error with a retry button if rendering fails. The project list belongs to the signed-in user and loads through TanStack Query. Selection is local to this page: choose the first project when data arrives, select a newly created project, and choose another existing project if the selected one disappears. Show distinct loading, empty, and recoverable error states; a failed fetch has a visible retry action. The project list, selected project's usage, and key list use separate query keys.
+`/dashboard` checks the cookie session before showing account or project data. The sidebar contains navigation, project selection, and the signed-in profile; the top bar shows the current project and a docs link. The route shows a loading message during navigation and a generic error with a retry button if rendering fails. The project list belongs to the signed-in user and loads through TanStack Query. Selection is local to this page: choose the first project when data arrives, select a newly created project, and choose another existing project if the selected one disappears. Show distinct loading, empty, and recoverable error states; a failed fetch has a visible retry action. The project list, selected project's usage, and key list use separate query keys.
 
 ## Storage usage
 
@@ -34,7 +36,7 @@ Moving a READY file to trash requires an inline confirmation naming the file and
 
 ## Forms and mutations
 
-The selected project shows read-only audit history in the Hoạt động tab. It loads owner-only events in pages of 10 and validates the project ID and event shape before display. The table shows time, action, actor type/short ID, and resource short ID; it never displays token, key name, filename, or storage path. Loading, empty, and failed states stay inside this section; a failed request offers retry. The owner can refresh the current page manually after a mutation. Switching projects resets to page one and does not show the previous project's rows. Deleted projects are unavailable through the owner history endpoint. The history table scrolls horizontally on narrow screens instead of clipping columns.
+The selected project shows read-only audit history in the Hoạt động tab. It loads owner-only events in pages of 10 and validates the project ID and event shape before display. The timeline shows time, action, actor type/short ID, and resource short ID; it never displays token, key name, filename, or storage path. Loading, empty, and failed states stay inside this section; a failed request offers retry. The owner can refresh the current page manually after a mutation. Switching projects resets to page one and does not show the previous project's rows. Deleted projects are unavailable through the owner history endpoint.
 
 Project creation and key creation use Zod with React Hook Form. Validate on submit, associate inline errors with fields, preserve nonsensitive input after API failure, block duplicate submissions, and show a form-level error. On project success, refresh the list and select the new project. Key issuance waits for server confirmation before showing success. Revoke has an inline confirmation naming the key; keep it open and show an error if the request fails. Do not expose project deletion in this phase because it also deletes keys.
 
@@ -44,10 +46,10 @@ The create response's token appears in one dedicated panel after success. It is 
 
 ## Responsive and accessibility
 
-On wide screens the project rail and detail panel sit side by side; on narrow screens they stack and scroll with the document. Controls remain reachable at short viewport heights. Use native checkboxes and select for the small fixed scope/expiry choices. Use buttons for actions, `aria-current` for selection, `role="alert"` for errors, and an announced status for loading/copy results. Focus returns to the relevant trigger after inline confirmation is canceled.
+On wide screens the sidebar and project detail sit side by side; on narrow screens the sidebar becomes a dismissible drawer and detail scrolls normally. Controls remain reachable at short viewport heights. Use native checkboxes and select for the small fixed scope/expiry choices. Use buttons for actions, `aria-current` for selection, `role="alert"` for errors, and an announced status for loading/copy results. Focus returns to the relevant trigger after inline confirmation is canceled.
 
 ## Administrator reports
 
-Only accounts with the current `ADMIN` role see the Quản trị link in the workspace header. `/admin` waits for session restoration, redirects signed-out visitors to login, and shows an access-denied state for signed-in `USER` accounts. The backend checks the database role on every admin request; hiding the link is only a navigation aid.
+Only accounts with the current `ADMIN` role see the Quản trị link in the app sidebar. `/admin` waits for session restoration, redirects signed-out visitors to login, and shows an access-denied state for signed-in `USER` accounts. The backend checks the database role on every admin request; hiding the link is only a navigation aid.
 
 The page contains three independent read-only sections: platform counts and byte totals, projects, and retained audit events. Project and audit tables page separately in groups of 20; a loading, empty, or failed section does not hide the other reports. Every failed request offers retry. Values from byte fields remain decimal strings until validated and formatted with `BigInt`. Project and audit query keys include the account and page; logout clears cached reports. The tables scroll horizontally on narrow screens. No admin create, edit, delete, quota, or role control appears in this phase.
