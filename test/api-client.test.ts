@@ -14,6 +14,16 @@ const wrapped = (status: number, data: unknown) =>
   });
 
 describe("ApiClient", () => {
+  it("calls browser fetch with the global receiver", async () => {
+    const fetcher: typeof fetch = function (this: unknown): Promise<Response> {
+      if (this !== globalThis) throw new TypeError("Illegal invocation");
+      return Promise.resolve(json(401, {}));
+    };
+    const client = new ApiClient("http://localhost/api/v1", fetcher);
+
+    await expect(client.refresh()).resolves.toBe(false);
+  });
+
   it("retries a temporary 503 during session restoration without clearing the session", async () => {
     vi.useFakeTimers();
     try {

@@ -80,7 +80,7 @@ export class ApiClient {
     const headers = new Headers(init.headers);
     if (init.body) headers.set("Content-Type", "application/json");
     if (token) headers.set("Authorization", `Bearer ${token}`);
-    return this.fetcher(`${this.baseUrl}${path}`, {
+    return this.fetcher.call(globalThis, `${this.baseUrl}${path}`, {
       ...init,
       headers,
       credentials: "include",
