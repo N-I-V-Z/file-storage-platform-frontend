@@ -21,52 +21,54 @@
   --font-sans: var(--font-body);
   --font-mono: var(--font-code);
 }
-* {
-  box-sizing: border-box;
-}
-html {
-  min-height: 100%;
-}
-body {
-  min-height: 100vh;
-  margin: 0;
-  color: var(--ink);
-  background: var(--surface);
-  font-family: var(--font-body), "Segoe UI", Arial, sans-serif;
-  -webkit-font-smoothing: antialiased;
-}
-a {
-  color: inherit;
-  text-decoration: none;
-}
-button,
-input,
-select,
-textarea {
-  font: inherit;
-}
-button {
-  cursor: pointer;
-}
-:focus-visible {
-  outline: 3px solid var(--focus);
-  outline-offset: 3px;
-}
-::selection {
-  background: #d9e5ff;
-  color: var(--ink);
-}
-h1,
-h2,
-h3,
-h4 {
-  font-family: var(--font-heading), var(--font-body), sans-serif;
-  letter-spacing: -0.025em;
-}
-code,
-pre {
-  font-family: var(--font-code), monospace;
-  font-variant-numeric: tabular-nums;
+@layer base {
+  * {
+    box-sizing: border-box;
+  }
+  html {
+    min-height: 100%;
+  }
+  body {
+    min-height: 100vh;
+    margin: 0;
+    color: var(--ink);
+    background: var(--surface);
+    font-family: var(--font-body), "Segoe UI", Arial, sans-serif;
+    -webkit-font-smoothing: antialiased;
+  }
+  a {
+    color: inherit;
+    text-decoration: none;
+  }
+  button,
+  input,
+  select,
+  textarea {
+    font: inherit;
+  }
+  button {
+    cursor: pointer;
+  }
+  :focus-visible {
+    outline: 3px solid var(--focus);
+    outline-offset: 3px;
+  }
+  ::selection {
+    background: #d9e5ff;
+    color: var(--ink);
+  }
+  h1,
+  h2,
+  h3,
+  h4 {
+    font-family: var(--font-heading), var(--font-body), sans-serif;
+    letter-spacing: -0.025em;
+  }
+  code,
+  pre {
+    font-family: var(--font-code), monospace;
+    font-variant-numeric: tabular-nums;
+  }
 }
 @media (prefers-reduced-motion: reduce) {
   *,
