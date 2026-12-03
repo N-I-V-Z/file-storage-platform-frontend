@@ -28,3 +28,11 @@ Retain qualifying friction even if it is later fixed or worked around; record th
 Before the final response, run one reporting pass. If candidates remain, from this file's directory run `npx --no-install next internal agent-feedback-instructions` once without piping or truncating its output. Follow its output or error guidance. If a network sandbox blocks it, retry with network access; if it still returns no output, continue normally.
 
 <!-- END:nextjs-agent-feedback -->
+
+## Frontend component, state, and performance conventions
+
+- Keep local state in the smallest component that uses it. Split frequently changing inputs, modals, filters, and list items into focused components; keep data fetching and business logic separate from display components.
+- Use TanStack Query for server and async state. Reserve local or global client state for UI behavior. Derive values from existing props and state during render; use `useMemo` only for expensive calculations. Do not copy props to state with `useEffect` or use an effect for work that belongs in an event handler.
+- Use `React.memo`, `useMemo`, and `useCallback` only when render cost, large lists, memoized children, or hook dependencies justify them. Use stable unique IDs as list keys. Declare complete hook dependencies and clean up timers, listeners, subscriptions, and abort controllers.
+- Lazy load heavy modals, routes, and libraries outside the initial path. Debounce or throttle frequent search, scroll, and resize events. Paginate or virtualize large lists. Lazy load offscreen images and provide dimensions or aspect ratios to avoid layout shifts.
+- Keep page and component styling in Tailwind utilities. Limit `app/globals.css` to application-wide theme, fonts, and reset rules. See the workspace `CONVENTION.md` for the full Vietnamese conventions.
