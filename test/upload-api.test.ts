@@ -7,6 +7,7 @@ import {
 
 const projectId = "00000000-0000-4000-8000-000000000001";
 const folderId = "00000000-0000-4000-8000-000000000002";
+const folder = { id: folderId, name: "Ảnh sản phẩm" };
 const file = new File(["%PDF-1.7"], "note.pdf", { type: "application/pdf" });
 const uploaded = {
   id: "00000000-0000-4000-8000-000000000003",
@@ -43,13 +44,16 @@ describe("upload API", () => {
     const transport = vi.spyOn(client, "upload").mockResolvedValue(uploaded);
     const signal = new AbortController().signal;
     await expect(
-      uploadFile(projectId, file, folderId, signal, vi.fn(), client),
+      uploadFile(projectId, file, folder, signal, vi.fn(), client),
     ).resolves.toEqual(uploaded);
     expect(transport).toHaveBeenCalledWith(
       `/projects/${projectId}/files`,
       expect.any(FormData),
       expect.anything(),
-      expect.objectContaining({ headers: { "X-Folder-Id": folderId }, signal }),
+      expect.objectContaining({
+        headers: { "X-Folder-Name": encodeURIComponent(folder.name) },
+        signal,
+      }),
     );
     expect((transport.mock.calls[0][1] as FormData).get("file")).toBe(file);
   });
@@ -67,11 +71,31 @@ describe("upload API", () => {
       uploadFile(
         projectId,
         file,
-        folderId,
+        folder,
         new AbortController().signal,
         vi.fn(),
         client,
       ),
     ).rejects.toMatchObject({ status: 502 });
+  });
+
+  it("omits folder header for unclassified uploads", async () => {
+    const client = new ApiClient(
+      "http://localhost/api/v1",
+      vi.fn() as typeof fetch,
+    );
+    const transport = vi.spyOn(client, "upload").mockResolvedValue({
+      ...uploaded,
+      folderId: null,
+    });
+    await uploadFile(
+      projectId,
+      file,
+      undefined,
+      new AbortController().signal,
+      vi.fn(),
+      client,
+    );
+    expect(transport.mock.calls[0][3]?.headers).toEqual({});
   });
 });

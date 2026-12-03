@@ -11,6 +11,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { UploadPanel } from "../src/features/files/components/upload-panel";
 import { uploadFile } from "../src/features/files/api/upload.api";
 import { ApiError } from "../src/lib/http/api-client";
+import { folderKeys } from "../src/features/files/api/folders.keys";
 
 vi.mock("../src/features/files/api/upload.api", async (importOriginal) => {
   const actual =
@@ -22,16 +23,29 @@ vi.mock("../src/features/files/api/upload.api", async (importOriginal) => {
 
 const projectId = "00000000-0000-4000-8000-000000000001";
 const folderId = "00000000-0000-4000-8000-000000000002";
+const folder = { id: folderId, name: "Ảnh sản phẩm" };
 const sample = new File(["%PDF-1.7"], "note.pdf", { type: "application/pdf" });
 
-function setup() {
+function setup(selectedFolderId = folderId) {
   const client = new QueryClient({
     defaultOptions: { queries: { retry: false } },
   });
+  client.setQueryData(folderKeys.list("user-a", projectId), [
+    {
+      ...folder,
+      projectId,
+      createdAt: "2026-11-20T00:00:00.000Z",
+      updatedAt: "2026-11-20T00:00:00.000Z",
+    },
+  ]);
   const invalidate = vi.spyOn(client, "invalidateQueries");
   render(
     <QueryClientProvider client={client}>
-      <UploadPanel userId="user-a" projectId={projectId} folderId={folderId} />
+      <UploadPanel
+        userId="user-a"
+        projectId={projectId}
+        folderId={selectedFolderId}
+      />
     </QueryClientProvider>,
   );
   return invalidate;
@@ -106,6 +120,13 @@ describe("UploadPanel", () => {
       target: { files: [sample, sample] },
     });
     await waitFor(() => expect(uploadFile).toHaveBeenCalledTimes(2));
+    expect(uploadFile).toHaveBeenCalledWith(
+      projectId,
+      sample,
+      folder,
+      expect.any(AbortSignal),
+      expect.any(Function),
+    );
     expect(await screen.findAllByText("Đã tải lên")).toHaveLength(2);
     expect(invalidate).toHaveBeenCalledWith({
       queryKey: ["files", "list", "user-a", projectId],
@@ -146,6 +167,17 @@ describe("UploadPanel", () => {
     });
     expect(
       await screen.findByText("Loại tệp chưa được hỗ trợ."),
+    ).toBeInTheDocument();
+    expect(uploadFile).not.toHaveBeenCalled();
+  });
+
+  it("does not silently upload to the root when a selected folder is missing", async () => {
+    setup("00000000-0000-4000-8000-000000000099");
+    fireEvent.change(screen.getByLabelText(/Tải tệp vào/), {
+      target: { files: [sample] },
+    });
+    expect(
+      await screen.findByText(/Không tìm thấy folder đã chọn/),
     ).toBeInTheDocument();
     expect(uploadFile).not.toHaveBeenCalled();
   });
