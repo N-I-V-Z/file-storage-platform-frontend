@@ -25,11 +25,20 @@ describe("third-party API reference", () => {
       expect(endpoint.input).toBeTruthy();
       expect(endpoint.result).toBeTruthy();
       expect(endpoint.errors).toBeTruthy();
+      expect(endpoint.options?.length).toBeGreaterThan(0);
       const example = curlExample(endpoint, "https://api.example.com/api/v1");
       expect(example).toContain("Authorization: ApiKey");
       expect(example).not.toContain("Bearer");
       expect(example).toContain("FILE_STORAGE_PROJECT_ID");
     }
+    const upload = integrationEndpoints.find(({ method }) => method === "POST");
+    expect(upload?.options?.map(({ name }) => name)).toEqual(
+      expect.arrayContaining([
+        "X-Folder-Name (header)",
+        "X-Content-SHA256 (header)",
+      ]),
+    );
+    expect(upload?.input).not.toContain("X-Folder-Id (UUID)");
   });
 
   it("ships an English skill with the same limited API-key contract", () => {
@@ -41,6 +50,8 @@ describe("third-party API reference", () => {
     expect(skill).toContain("FILE_STORAGE_API_KEY");
     expect(skill).toContain("GET /projects/{projectId}/key-access");
     expect(skill).toContain("POST /projects/{projectId}/files");
+    expect(skill).toContain("X-Folder-Name");
+    expect(skill).not.toContain("X-Folder-Id: <folder-uuid>");
     expect(skill).toContain(
       "GET /projects/{projectId}/files/{fileId}/download",
     );
