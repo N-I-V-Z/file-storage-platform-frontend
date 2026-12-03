@@ -103,8 +103,7 @@ button {
   font-size: 14px;
   font-weight: 650;
 }
-.text-link:hover,
-.form-switch a:hover {
+.text-link:hover {
   text-decoration: underline;
 }
 .button {
@@ -170,93 +169,6 @@ button {
   font-weight: 780;
   letter-spacing: 0.11em;
 }
-.auth-layout {
-  min-height: 100vh;
-  display: grid;
-  grid-template-columns: minmax(340px, 43%) 1fr;
-}
-.auth-side {
-  display: flex;
-  flex-direction: column;
-  justify-content: space-between;
-  padding: 54px clamp(32px, 5vw, 90px);
-  background: #162a49;
-  color: white;
-  position: relative;
-  overflow: hidden;
-}
-.auth-side::after {
-  content: "";
-  position: absolute;
-  inset: 0;
-  background:
-    linear-gradient(90deg, transparent 95%, #ffffff0d 95%) 0 0 / 52px 52px,
-    linear-gradient(transparent 95%, #ffffff0d 95%) 0 0 / 52px 52px;
-  mask-image: linear-gradient(to top, #000, transparent 75%);
-  pointer-events: none;
-}
-.auth-side .brand-symbol {
-  background: #f2f6ff;
-  color: #162a49;
-}
-.brand-light .brand-muted {
-  color: #9eb7ff;
-}
-.auth-side-copy {
-  max-width: 410px;
-  position: relative;
-  z-index: 1;
-}
-.auth-side-copy .eyebrow {
-  color: #94b6ff;
-}
-.auth-side-copy h2 {
-  margin: 19px 0;
-  font-size: clamp(40px, 3.5vw, 58px);
-  line-height: 1.12;
-  letter-spacing: -0.055em;
-}
-.auth-side-copy p {
-  color: #b7c5dc;
-  line-height: 1.75;
-  font-size: 15px;
-}
-.auth-side-footer {
-  display: flex;
-  justify-content: space-between;
-  color: #95a9c9;
-  font:
-    600 10px var(--font-geist-mono),
-    monospace;
-  letter-spacing: 0.08em;
-}
-.auth-main {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  padding: 60px 32px;
-  background: var(--white);
-}
-.auth-panel {
-  width: min(100%, 430px);
-}
-.auth-panel h1 {
-  margin: 17px 0 9px;
-  font-size: clamp(34px, 3.2vw, 44px);
-  line-height: 1.15;
-  letter-spacing: -0.05em;
-}
-.auth-description {
-  margin: 0 0 38px;
-  color: var(--muted);
-  font-size: 14px;
-  line-height: 1.65;
-}
-.auth-form {
-  display: flex;
-  flex-direction: column;
-  gap: 21px;
-}
 .field {
   display: flex;
   flex-direction: column;
@@ -308,20 +220,6 @@ button {
   color: #8c1930;
   font-size: 13px;
   line-height: 1.5;
-}
-.auth-form > .button {
-  width: 100%;
-  margin-top: 7px;
-}
-.form-switch {
-  margin: 6px 0 0;
-  text-align: center;
-  color: var(--muted);
-  font-size: 13px;
-}
-.form-switch a {
-  color: var(--blue);
-  font-weight: 700;
 }
 .dashboard-content {
   width: min(100% - 64px, 1060px);
@@ -459,21 +357,6 @@ button {
     padding: 0 12px;
   }
 }
-@media (max-width: 850px) {
-  .auth-layout {
-    grid-template-columns: 1fr;
-  }
-  .auth-side {
-    min-height: 210px;
-    padding: 25px 32px;
-  }
-  .auth-side-copy {
-    display: none;
-  }
-  .auth-main {
-    min-height: calc(100vh - 210px);
-  }
-}
 .usage-meter-segmented {
   display: flex;
 }
@@ -540,16 +423,6 @@ button {
   }
   .header-actions .text-link {
     display: none;
-  }
-  .auth-side {
-    min-height: 90px;
-  }
-  .auth-side-footer {
-    display: none;
-  }
-  .auth-main {
-    min-height: calc(100vh - 90px);
-    padding: 40px 22px;
   }
   .coming-soon {
     align-items: flex-start;
@@ -1814,32 +1687,6 @@ button {
   min-width: 0;
   padding-top: 24px;
 }
-.auth-checking {
-  padding: 24px;
-  color: var(--muted);
-}
-.auth-session-notice {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 16px;
-  margin-bottom: 24px;
-  padding: 14px 16px;
-  border: 1px solid var(--border);
-  border-radius: 12px;
-  background: var(--surface-soft);
-  color: var(--muted);
-  font-size: 13px;
-}
-.auth-session-notice p {
-  margin: 0;
-}
-@media (max-width: 600px) {
-  .auth-session-notice {
-    align-items: flex-start;
-    flex-direction: column;
-  }
-}
 @media (max-width: 620px) {
   .header-actions {
     gap: 12px;
@@ -1910,20 +1757,6 @@ select,
 .usage-section {
   border-color: rgba(226, 232, 240, 0.9);
   box-shadow: 0 1px 3px rgba(15, 23, 42, 0.04);
-}
-.auth-side {
-  background-color: #0b1120;
-}
-.auth-side::before {
-  content: "";
-  position: absolute;
-  inset: 0;
-  pointer-events: none;
-  background-image:
-    linear-gradient(rgba(148, 163, 184, 0.065) 1px, transparent 1px),
-    linear-gradient(90deg, rgba(148, 163, 184, 0.065) 1px, transparent 1px);
-  background-size: 46px 46px;
-  mask-image: linear-gradient(to bottom, black, transparent 90%);
 }
 @media (prefers-reduced-motion: reduce) {
   .button,
@@ -2365,87 +2198,6 @@ select,
   }
   .app-topbar {
     padding-left: 64px;
-  }
-}
-.password-control {
-  position: relative;
-}
-.password-control input {
-  width: 100%;
-  padding-right: 48px;
-}
-.password-control button {
-  position: absolute;
-  right: 7px;
-  top: 50%;
-  transform: translateY(-50%);
-  display: grid;
-  place-items: center;
-  width: 34px;
-  height: 34px;
-  border: 0;
-  border-radius: 6px;
-  background: transparent;
-  color: var(--muted);
-}
-.password-control button:hover {
-  background: #eff6ff;
-  color: var(--blue);
-}
-.password-strength {
-  margin-top: 9px;
-}
-.password-strength > div {
-  display: grid;
-  grid-template-columns: repeat(4, 1fr);
-  gap: 5px;
-}
-.password-strength span {
-  height: 4px;
-  border-radius: 9px;
-  background: #e2e8f0;
-}
-.password-strength span.filled {
-  background: var(--blue);
-}
-.password-strength small {
-  display: block;
-  margin-top: 7px;
-  color: var(--muted);
-  font-size: 11px;
-}
-.system-status {
-  display: inline-flex;
-  align-items: center;
-  gap: 7px;
-  margin-bottom: 27px;
-  padding: 7px 10px;
-  border: 1px solid rgba(110, 231, 183, 0.32);
-  border-radius: 40px;
-  color: #bbf7d0;
-  background: rgba(16, 185, 129, 0.08);
-  font:
-    600 11px var(--font-code),
-    monospace;
-}
-.system-status span {
-  width: 6px;
-  height: 6px;
-  border-radius: 50%;
-  background: #4ade80;
-  box-shadow: 0 0 10px #4ade80;
-}
-@media (prefers-reduced-motion: no-preference) {
-  .auth-side::before {
-    animation: auth-grid-glow 8s ease-in-out infinite alternate;
-  }
-}
-@keyframes auth-grid-glow {
-  from {
-    opacity: 0.25;
-  }
-  to {
-    opacity: 0.65;
   }
 }
 .usage-meter-segmented > span {

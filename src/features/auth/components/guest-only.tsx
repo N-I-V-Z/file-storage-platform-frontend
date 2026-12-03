@@ -14,7 +14,7 @@ export function GuestOnly({ children }: { children: ReactNode }) {
 
   if (pending || user) {
     return (
-      <p className="auth-checking" role="status">
+      <p className="p-6 text-slate-600" role="status">
         Đang kiểm tra phiên đăng nhập...
       </p>
     );
@@ -23,8 +23,11 @@ export function GuestOnly({ children }: { children: ReactNode }) {
   return (
     <>
       {connectionError && (
-        <div className="auth-session-notice" role="alert">
-          <p>
+        <div
+          className="mb-6 flex flex-col items-start justify-between gap-4 rounded-xl border border-slate-200 bg-slate-50 px-4 py-[14px] text-[13px] text-slate-600 min-[601px]:flex-row min-[601px]:items-center"
+          role="alert"
+        >
+          <p className="m-0">
             Không thể kiểm tra phiên hiện tại. Bạn vẫn có thể đăng nhập hoặc thử
             lại.
           </p>
