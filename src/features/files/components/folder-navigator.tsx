@@ -456,7 +456,7 @@ export function FolderNavigator({
           </button>
           <button
             type="button"
-            className="button button-danger"
+            className="button border-red-700 bg-red-700 text-white hover:border-red-800 hover:bg-red-800"
             disabled={deleteMutation.isPending}
             onClick={() => confirmId && void remove(confirmId)}
           >

@@ -386,7 +386,7 @@ export function FileExplorer({
                     </button>
                     <button
                       type="button"
-                      className="button button-danger"
+                      className="button border-red-700 bg-red-700 text-white hover:border-red-800 hover:bg-red-800"
                       disabled={trashMutation.isPending}
                       onClick={() => void trash(file.id)}
                     >
