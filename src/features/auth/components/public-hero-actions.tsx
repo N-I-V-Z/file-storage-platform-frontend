@@ -7,7 +7,7 @@ export function PublicHeroActions() {
   const { user, pending, connectionError } = useAuth();
 
   return (
-    <div className="hero-actions">
+    <div className="mt-[39px] flex flex-wrap gap-3">
       {pending || connectionError ? (
         <>
           <Link className="button button-primary" href="/login">
