@@ -83,13 +83,15 @@ export function SharePanel({
 
   return (
     <section
-      className="share-panel"
+      className="mt-4 rounded-[10px] border border-slate-200 bg-white p-5 shadow-[0_8px_30px_rgba(24,48,83,0.06)]"
       aria-label={`Chia sẻ ${file.originalName}`}
     >
-      <div className="share-panel-heading">
+      <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
           <span className="eyebrow">TRUY CẬP CÓ THỜI HẠN</span>
-          <h4>Chia sẻ {file.originalName}</h4>
+          <h4 className="mt-[5px] text-[17px] [overflow-wrap:anywhere]">
+            Chia sẻ {file.originalName}
+          </h4>
         </div>
         <button
           className="button button-outline"
@@ -99,14 +101,17 @@ export function SharePanel({
           Đóng
         </button>
       </div>
-      <p>
+      <p className="text-[13px] text-slate-600">
         Người có link có thể tải tệp mà không cần đăng nhập. Link tự hết hạn;
         bạn cũng có thể thu hồi bất cứ lúc nào.
       </p>
-      <div className="share-controls">
-        <label htmlFor="share-expiry">Thời hạn</label>
+      <div className="flex flex-wrap items-center gap-3">
+        <label htmlFor="share-expiry" className="text-xs font-bold">
+          Thời hạn
+        </label>
         <select
           id="share-expiry"
+          className="min-h-10 rounded-[7px] border border-slate-200 bg-white px-2.5 py-2 text-slate-900"
           value={hours}
           onChange={(event) =>
             setHours(Number(event.target.value) as ShareExpirationHours)
@@ -126,13 +131,14 @@ export function SharePanel({
         </button>
       </div>
       {issuedUrl ? (
-        <div className="share-issued">
-          <label htmlFor="share-issued-url">
+        <div className="mt-4 grid gap-[7px]">
+          <label htmlFor="share-issued-url" className="text-xs font-bold">
             Link mới (chỉ hiển thị lần này)
           </label>
-          <div>
+          <div className="flex flex-wrap items-center gap-3">
             <input
               id="share-issued-url"
+              className="min-h-10 min-w-0 flex-[1_1_260px] rounded-[7px] border border-slate-200 bg-white px-2.5 py-2 text-slate-900"
               readOnly
               value={issuedUrl}
               onFocus={(event) => event.target.select()}
@@ -147,23 +153,40 @@ export function SharePanel({
           </div>
         </div>
       ) : null}
-      {notice ? <p role="status">{notice}</p> : null}
+      {notice ? (
+        <p role="status" className="text-[13px] text-slate-600">
+          {notice}
+        </p>
+      ) : null}
       {error ? (
         <p role="alert" className="form-error">
           {error}
         </p>
       ) : null}
-      <h5>Link đã tạo</h5>
-      {links.isPending ? <p role="status">Đang tải link...</p> : null}
-      {links.isError ? <p role="alert">Không thể tải danh sách link.</p> : null}
-      {links.data?.length === 0 ? <p>Chưa có link nào.</p> : null}
+      <h5 className="mt-5 mb-2.5 text-[13px]">Link đã tạo</h5>
+      {links.isPending ? (
+        <p role="status" className="text-[13px] text-slate-600">
+          Đang tải link...
+        </p>
+      ) : null}
+      {links.isError ? (
+        <p role="alert" className="text-[13px] text-slate-600">
+          Không thể tải danh sách link.
+        </p>
+      ) : null}
+      {links.data?.length === 0 ? (
+        <p className="text-[13px] text-slate-600">Chưa có link nào.</p>
+      ) : null}
       {links.data?.length ? (
-        <ul className="share-list">
+        <ul className="m-0 list-none p-0">
           {links.data.map((link) => {
             const active =
               !link.revokedAt && new Date(link.expiresAt).getTime() > now;
             return (
-              <li key={link.id}>
+              <li
+                key={link.id}
+                className="flex flex-wrap items-center justify-between gap-3 border-t border-slate-200 py-2.5 text-xs"
+              >
                 <span>
                   {active
                     ? "Đang hoạt động"
