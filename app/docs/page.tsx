@@ -1,15 +1,16 @@
-import Link from "next/link";
 import type { Metadata } from "next";
-import { ArrowRight, CheckCircle2, KeyRound, UploadCloud } from "lucide-react";
-import { PublicStartLink } from "@/src/features/auth/components/public-start-link";
+import { ArrowDownToLine, KeyRound, Server, UploadCloud } from "lucide-react";
 import { CodeBlock } from "@/src/features/docs/components/code-block";
 import { DocsShell } from "@/src/features/docs/components/docs-shell";
-import { docsTopics } from "@/src/features/docs/reference";
+import {
+  curlExample,
+  integrationEndpoints,
+} from "@/src/features/docs/reference";
 import { readEnvironment } from "@/src/lib/env";
 
-const title = "Hướng dẫn sử dụng | File Storage Platform";
+const title = "Tích hợp API lưu trữ | File Storage Platform";
 const description =
-  "Hướng dẫn tạo project, cấp API key, upload và download; tra cứu request, response và quyền của toàn bộ endpoint.";
+  "Hướng dẫn tích hợp File Storage Platform vào ứng dụng bên thứ ba bằng API key: kiểm tra project, upload và download tệp.";
 
 export const metadata: Metadata = {
   title: { absolute: title },
@@ -29,183 +30,169 @@ export const metadata: Metadata = {
 
 export default function DocsPage() {
   const baseUrl = readEnvironment(process.env).publicApiBaseUrl;
+
   return (
     <DocsShell>
-      <header className="reference-intro">
-        <span className="eyebrow">FILE STORAGE PLATFORM / DOCS</span>
-        <h1>Từ project đầu tiên đến request đầu tiên.</h1>
+      <header className="reference-intro" id="bat-dau">
+        <span className="eyebrow">DEVELOPER DOCS / API KEY</span>
+        <h1>Kết nối ứng dụng của bạn với dịch vụ lưu trữ.</h1>
         <p>
-          Làm quen với workspace, sau đó kết nối ứng dụng của bạn qua API. Tất
-          cả tệp thuộc về một project và chỉ được tải xuống khi quyền truy cập
-          hợp lệ.
+          Dùng API key của một project để upload và tải tệp từ backend của ứng
+          dụng. Tạo project và cấp key trong dashboard, sau đó tích hợp bốn thao
+          tác bên dưới. Mỗi key chỉ truy cập project và scope đã được cấp.
         </p>
-        <div className="reference-hero-actions">
-          <PublicStartLink label="Bắt đầu sử dụng" />
-          <Link className="button button-outline" href="#quickstart">
-            Xem quickstart <ArrowRight size={16} aria-hidden="true" />
-          </Link>
-        </div>
         <div className="reference-base-url">
-          <span>BASE URL</span>
+          <span>API BASE URL</span>
           <code>{baseUrl}</code>
         </div>
       </header>
 
-      <section
-        className="quickstart"
-        id="quickstart"
-        aria-labelledby="quickstart-title"
-      >
-        <span className="eyebrow">QUICKSTART / 3 BƯỚC</span>
-        <h2 id="quickstart-title">Gửi tệp đầu tiên trong vài phút</h2>
+      <section className="quickstart" aria-labelledby="quickstart-title">
+        <span className="eyebrow">TRƯỚC KHI GỌI API</span>
+        <h2 id="quickstart-title">Chuẩn bị ba giá trị</h2>
         <div className="quickstart-steps">
           <article>
             <span className="quickstart-icon">
-              <CheckCircle2 size={20} strokeWidth={1.5} />
+              <Server size={20} strokeWidth={1.5} />
             </span>
-            <h3>1. Tạo project</h3>
+            <h3>API URL</h3>
             <p>
-              <Link href="/register">Tạo tài khoản</Link>, vào dashboard và chọn{" "}
-              <strong>Tạo project</strong>. Mở project vừa tạo, sao chép ID
-              trong tiêu đề. Project mới có quota mặc định 10 GiB, tùy cấu hình
-              máy chủ.
+              Dùng URL ở trên, gồm cả <code>/api/v1</code>. Gửi request qua
+              HTTPS khi triển khai production.
             </p>
           </article>
           <article>
             <span className="quickstart-icon">
               <KeyRound size={20} strokeWidth={1.5} />
             </span>
-            <h3>2. Cấp API key</h3>
+            <h3>Project ID và API key</h3>
             <p>
-              Trong tab <strong>API key</strong>, chọn quyền{" "}
-              <code>files:write</code> để upload; thêm <code>files:read</code>{" "}
-              nếu cần download. Sao chép token ngay khi tạo vì hệ thống chỉ hiển
-              thị một lần. Lưu token trong môi trường server.
+              Sao chép ID trong dashboard. Cấp key với <code>files:write</code>{" "}
+              để upload, <code>files:read</code> để download;{" "}
+              <code>projects:read</code> chỉ cần khi kiểm tra project.
             </p>
           </article>
           <article>
             <span className="quickstart-icon">
               <UploadCloud size={20} strokeWidth={1.5} />
             </span>
-            <h3>3. Upload và download</h3>
+            <h3>Lưu file ID</h3>
             <p>
-              Gửi đúng một phần multipart tên <code>file</code>. Khi phản hồi{" "}
-              <code>201</code> với <code>status: ready</code>, lấy{" "}
-              <code>data.id</code> để download. Dùng quyền{" "}
-              <code>files:read</code> cho request tải xuống.
+              Upload một tệp, lấy <code>data.id</code> trong phản hồi 201 và lưu
+              ID đó trong ứng dụng của bạn để tải tệp về sau.
             </p>
           </article>
         </div>
-        <CodeBlock
-          label="Upload bằng cURL"
-          code={`curl -i -X POST "${baseUrl}/projects/<project-id>/files" \\\n  -H "Authorization: ApiKey <your-key>" \\\n  -F "file=@./example.pdf"`}
-        />
-        <CodeBlock
-          label="Download bằng cURL"
-          code={`curl -L "${baseUrl}/projects/<project-id>/files/<file-id>/download" \\\n  -H "Authorization: ApiKey <read-key>" \\\n  --output example.pdf`}
-        />
-      </section>
-
-      <section className="reference-tutorial">
-        <span className="eyebrow">LÀM VIỆC TRONG WORKSPACE</span>
-        <h2>Quản lý tệp và quyền truy cập</h2>
         <p>
-          Tab <strong>Tệp</strong> hỗ trợ kéo thả, tìm kiếm theo tên, lọc MIME
-          và thư mục phẳng. Tệp đã xóa nằm trong <strong>Thùng rác</strong> tối
-          đa 30 ngày và vẫn tính vào dung lượng cho tới khi xóa vĩnh viễn. Tab{" "}
-          <strong>Dung lượng</strong> tách byte của tệp sẵn sàng, thùng rác và
-          upload đang giữ chỗ.
+          Gửi <code>Authorization: ApiKey &lt;key&gt;</code> từ server của ứng
+          dụng. Giữ key trong secret manager hoặc biến môi trường phía server;
+          không nhúng vào bundle trình duyệt.
         </p>
+        <CodeBlock
+          label="Thiết lập biến môi trường cho ví dụ cURL (Bash)"
+          code={`export FILE_STORAGE_PROJECT_ID="<project-uuid>"
+export FILE_STORAGE_API_KEY="<api-key>"
+export FILE_STORAGE_FILE_ID="<file-uuid>"`}
+        />
+      </section>
+
+      <section className="reference-tutorial" id="endpoint">
+        <span className="eyebrow">API REFERENCE / API KEY ONLY</span>
+        <h2>Bốn thao tác dành cho ứng dụng bên thứ ba</h2>
         <p>
-          Tệp được kiểm tra định dạng và quét malware trước khi sẵn sàng. Với
-          tệp đã quét sạch, bạn có thể tạo link chia sẻ hết hạn sau 1 giờ, 24
-          giờ hoặc 7 ngày. Người nhận mở link mà không cần tài khoản; chủ
-          project có thể thu hồi link bất kỳ lúc nào.
+          Upload nhận PNG, JPEG, WebP, PDF, MP4 và ZIP; giới hạn mặc định là 512
+          MiB mỗi tệp. Tệp chỉ được trả về khi đã vượt qua kiểm tra định dạng và
+          quét malware. Hệ thống hiện không cung cấp danh sách tệp qua API key,
+          vì vậy ứng dụng cần lưu file ID sau upload.
         </p>
+        {integrationEndpoints.map((endpoint) => (
+          <article
+            className="reference-endpoint"
+            key={`${endpoint.method}-${endpoint.path}`}
+          >
+            <div className="reference-endpoint-heading">
+              <span
+                className={`method method-${endpoint.method.toLowerCase()}`}
+              >
+                {endpoint.method}
+              </span>
+              <h3>{endpoint.title}</h3>
+            </div>
+            <code className="reference-path">{endpoint.path}</code>
+            <dl className="reference-parameters">
+              <div>
+                <dt>Scope cần có</dt>
+                <dd>
+                  <code>{endpoint.scope}</code>
+                </dd>
+              </div>
+              <div>
+                <dt>Request</dt>
+                <dd>{endpoint.input}</dd>
+              </div>
+              <div>
+                <dt>Thành công</dt>
+                <dd>{endpoint.result}</dd>
+              </div>
+              <div>
+                <dt>Lỗi thường gặp</dt>
+                <dd>{endpoint.errors}</dd>
+              </div>
+            </dl>
+            <CodeBlock
+              label={`cURL · ${endpoint.title}`}
+              code={curlExample(endpoint, baseUrl)}
+            />
+          </article>
+        ))}
       </section>
 
-      <section className="reference-tutorial" id="postman">
-        <span className="eyebrow">THỬ BẰNG POSTMAN</span>
-        <h2>Thiết lập request đúng cách</h2>
-        <ol className="reference-list">
-          <li>
-            Đặt biến môi trường <code>apiBaseUrl={baseUrl}</code>,{" "}
-            <code>projectId</code> và <code>apiKey</code>. Không dán secret vào
-            collection công khai.
-          </li>
-          <li>
-            Chọn POST{" "}
-            <code>{"{{apiBaseUrl}}/projects/{{projectId}}/files"}</code>; tại
-            Headers thêm <code>Authorization: ApiKey {"{{apiKey}}"}</code>.
-          </li>
-          <li>
-            Trong Body chọn <strong>form-data</strong>, tạo key{" "}
-            <code>file</code> loại <strong>File</strong> rồi chọn tệp. Để
-            Postman tự tạo multipart boundary; không tự nhập{" "}
-            <code>Content-Type</code>.
-          </li>
-          <li>
-            Sau khi nhận <code>201</code>, lưu <code>data.id</code> làm{" "}
-            <code>fileId</code>. Gọi GET endpoint download với khóa có{" "}
-            <code>files:read</code> và dùng <strong>Send and Download</strong>.
-          </li>
-        </ol>
-      </section>
-
-      <section className="reference-tutorial" id="errors">
+      <section className="reference-tutorial" id="phan-hoi">
         <span className="eyebrow">RESPONSE & XỬ LÝ LỖI</span>
-        <h2>Đọc phản hồi API</h2>
+        <h2>Đọc phản hồi đúng định dạng</h2>
         <p>
-          JSON thành công luôn có <code>success: true</code>, <code>data</code>{" "}
-          và <code>timestamp</code>; JSON lỗi có <code>success: false</code>,{" "}
-          <code>error.code</code>, <code>error.details</code> và{" "}
-          <code>path</code>. <code>204</code> không có body. Download thành công
-          là binary stream, không phải JSON.
+          Các thao tác JSON thành công trả <code>success: true</code>,{" "}
+          <code>data</code> và <code>timestamp</code>. Upload trả{" "}
+          <code>status: ready</code> và <code>data.id</code>. GET download trả
+          binary stream; HEAD download chỉ trả header. Khi lỗi, kiểm tra HTTP
+          status cùng <code>error.code</code>, <code>error.message</code> và{" "}
+          <code>error.details</code>.
         </p>
         <CodeBlock
           label="Ví dụ phản hồi upload"
           code={
-            '{"success":true,"data":{"id":"<file-uuid>","projectId":"<project-uuid>","folderId":null,"originalName":"example.pdf","contentType":"application/pdf","sizeBytes":4096,"sha256":"<64-lowercase-hex-chars>","status":"ready","createdAt":"2026-12-03T00:00:00.000Z"},"timestamp":"2026-12-03T00:00:00.000Z"}'
+            '{"success":true,"data":{"id":"<file-uuid>","projectId":"<project-uuid>","folderId":null,"originalName":"example.pdf","contentType":"application/pdf","sizeBytes":4096,"sha256":"<sha256>","status":"ready","createdAt":"2026-12-03T00:00:00.000Z"},"timestamp":"2026-12-03T00:00:00.000Z"}'
           }
         />
         <p>
-          <code>401</code>: kiểm tra token và header Authorization;{" "}
-          <code>403</code>: kiểm tra project/scope; <code>413</code>: tệp hoặc
-          quota vượt hạn mức; <code>429</code>: chờ rồi thử lại;{" "}
-          <code>507</code>: máy chủ thiếu dung lượng. Với Bearer JWT hết hạn,
-          gọi <code>POST /auth/refresh</code> một lần rồi gửi lại request.
+          <code>401</code>: kiểm tra header và key; <code>403</code>: kiểm tra
+          project ID hoặc scope; <code>413</code>: tệp/quota vượt hạn mức;{" "}
+          <code>429</code>: chờ rồi thử lại; <code>507</code>: máy chủ thiếu
+          dung lượng. Đừng tự động gửi lại upload nếu chưa biết request trước có
+          hoàn tất hay không, vì có thể tạo tệp trùng.
         </p>
       </section>
 
-      <section className="reference-tutorial" id="security">
-        <span className="eyebrow">BẢO MẬT</span>
-        <h2>Giữ secret ở phía server</h2>
+      <section className="reference-tutorial" id="ai-skill">
+        <span className="eyebrow">AI CODING / TÀI LIỆU MÁY ĐỌC</span>
+        <h2>Đưa contract tích hợp vào AI coding</h2>
         <p>
-          Không nhúng API key vào frontend công khai, URL, repository hoặc log.
-          Mỗi key chỉ cấp những scope cần thiết và nên có thời hạn. Browser
-          dashboard dùng Bearer token ngắn hạn trong bộ nhớ cùng refresh cookie
-          HttpOnly. Link chia sẻ giữ token ở URL fragment; API nhận token qua
-          header <code>Authorization: Share</code>.
+          Tải file skill tiếng Anh và nạp vào công cụ AI coding bạn dùng. File
+          chỉ mô tả các endpoint API key ở trên, không chứa key thật. Khi chạy,
+          cung cấp <code>FILE_STORAGE_API_BASE_URL</code>,{" "}
+          <code>FILE_STORAGE_PROJECT_ID</code> và{" "}
+          <code>FILE_STORAGE_API_KEY</code> qua môi trường an toàn của công cụ.
+          Nếu công cụ yêu cầu tên chuẩn, đổi tên file tải về thành{" "}
+          <code>SKILL.md</code> khi đưa vào thư mục skill của công cụ đó.
         </p>
-      </section>
-
-      <section className="reference-tutorial" id="reference">
-        <span className="eyebrow">TRA CỨU ENDPOINT</span>
-        <h2>API reference theo chủ đề</h2>
-        <div className="reference-topic-grid">
-          {docsTopics.map((topic) => (
-            <Link
-              key={topic.slug}
-              href={`/docs/${topic.slug}`}
-              className="reference-topic-card"
-            >
-              <span>{topic.endpoints.length} ENDPOINTS</span>
-              <h3>{topic.title}</h3>
-              <p>{topic.summary}</p>
-              <ArrowRight size={17} aria-hidden="true" />
-            </Link>
-          ))}
-        </div>
+        <a
+          className="button button-primary"
+          href="/file-storage-platform-skill.md"
+          download="file-storage-platform-skill.md"
+        >
+          <ArrowDownToLine size={17} strokeWidth={1.5} aria-hidden="true" />
+          Tải file-storage-platform-skill.md
+        </a>
       </section>
     </DocsShell>
   );

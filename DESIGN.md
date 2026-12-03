@@ -34,7 +34,7 @@ components:
 
 ## Current direction
 
-The application now uses a full-height 240px sidebar on desktop and a drawer on mobile. Headings use Plus Jakarta Sans, body copy uses Inter, and IDs/code use JetBrains Mono. Public documentation is a quickstart plus topic reference pages; each endpoint shows permissions, input, response shape, common errors, and a copyable cURL example. The project switcher is a native select; the five tabs retain their keyboard contract and use a reduced-motion-aware sliding indicator. API key list entries never expose or copy the once-only secret. Production connectivity errors during session restore offer retry without treating a temporary server outage as logout.
+The application now uses a full-height 240px sidebar on desktop and a drawer on mobile. Headings use Plus Jakarta Sans, body copy uses Inter, and IDs/code use JetBrains Mono. Public documentation is a focused third-party integration guide covering only API-key operations, with copyable cURL examples and an English AI skill download. The project switcher is a native select; the five tabs retain their keyboard contract and use a reduced-motion-aware sliding indicator. API key list entries never expose or copy the once-only secret. Production connectivity errors during session restore offer retry without treating a temporary server outage as logout.
 
 ## Public pages and compact navigation
 
