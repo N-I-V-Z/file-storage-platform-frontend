@@ -1,5 +1,7 @@
 "use client";
 
+import { uiStyles } from "@/src/components/ui/tailwind-styles";
+
 import { zodResolver } from "@hookform/resolvers/zod";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
@@ -62,7 +64,7 @@ export function AuthForm({ mode }: { mode: "login" | "register" }) {
       onSubmit={handleSubmit(onSubmit)}
       className="flex flex-col gap-[21px]"
     >
-      <div className="field">
+      <div className={uiStyles.field}>
         <label htmlFor="email">Email</label>
         <input
           id="email"
@@ -74,13 +76,13 @@ export function AuthForm({ mode }: { mode: "login" | "register" }) {
           {...register("email")}
         />
         {errors.email && (
-          <p id="email-error" className="field-error" role="alert">
+          <p id="email-error" className={uiStyles.fieldError} role="alert">
             {errors.email.message}
           </p>
         )}
       </div>
-      <div className="field">
-        <div className="field-heading">
+      <div className={uiStyles.field}>
+        <div className={uiStyles.fieldHeading}>
           <label htmlFor="password">Mật khẩu</label>
           {mode === "register" && <span>Ít nhất 12 ký tự</span>}
         </div>
@@ -134,19 +136,19 @@ export function AuthForm({ mode }: { mode: "login" | "register" }) {
           </div>
         )}
         {errors.password && (
-          <p id="password-error" className="field-error" role="alert">
+          <p id="password-error" className={uiStyles.fieldError} role="alert">
             {errors.password.message}
           </p>
         )}
       </div>
       {serverError && (
-        <p className="form-error" role="alert">
+        <p className={uiStyles.formError} role="alert">
           {serverError}
         </p>
       )}
       <button
         type="submit"
-        className="button button-primary mt-[7px] w-full"
+        className={`${uiStyles.buttonPrimary} mt-[7px] w-full`}
         disabled={pending || isSubmitting}
         aria-busy={pending || isSubmitting}
       >

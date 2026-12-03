@@ -1,5 +1,7 @@
 "use client";
 
+import { uiStyles } from "@/src/components/ui/tailwind-styles";
+
 import { useState, type PointerEvent, type ReactNode } from "react";
 import {
   motion,
@@ -24,7 +26,7 @@ export function HeroCopy() {
       animate="visible"
       transition={{ staggerChildren: reduceMotion ? 0 : 0.09 }}
     >
-      <motion.span variants={item} className="eyebrow">
+      <motion.span variants={item} className={uiStyles.eyebrow}>
         <span className="size-[7px] rounded-full bg-emerald-500" /> KHÔNG GIAN
         LƯU TRỮ CHO NHÀ PHÁT TRIỂN
       </motion.span>

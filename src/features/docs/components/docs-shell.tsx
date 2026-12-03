@@ -1,10 +1,11 @@
+import { uiStyles } from "@/src/components/ui/tailwind-styles";
 import type { ReactNode } from "react";
 import { BookOpen } from "lucide-react";
 import { PublicHeader } from "@/src/features/auth/components/public-header";
 
 export function DocsShell({ children }: { children: ReactNode }) {
   return (
-    <main className="site-shell docs-site">
+    <main className={`${uiStyles.siteShell} docs-site`}>
       <PublicHeader />
       <div className="mx-auto grid w-[calc(100%-32px)] max-w-[1440px] gap-7 min-[851px]:w-[calc(100%-48px)] min-[851px]:grid-cols-[246px_minmax(0,1fr)] min-[851px]:gap-[clamp(28px,4vw,76px)]">
         <aside

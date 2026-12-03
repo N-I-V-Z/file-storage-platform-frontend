@@ -1,5 +1,7 @@
 "use client";
 
+import { uiStyles } from "@/src/components/ui/tailwind-styles";
+
 import { useState } from "react";
 import { RefreshIcon } from "@/src/components/ui/refresh-icon";
 import { useAuditEvents } from "../hooks/use-audit-events";
@@ -51,7 +53,7 @@ export function AuditPanel({
     >
       <div className="flex items-end justify-between gap-4">
         <div>
-          <span className="eyebrow">DẤU VẾT</span>
+          <span className={uiStyles.eyebrow}>DẤU VẾT</span>
           <h3
             id="audit-heading"
             className="mt-1.5 text-[22px] tracking-[-0.04em]"
@@ -61,7 +63,7 @@ export function AuditPanel({
         </div>
         <button
           type="button"
-          className="icon-action"
+          className={uiStyles.iconAction}
           aria-label="Làm mới lịch sử hoạt động"
           title="Làm mới lịch sử hoạt động"
           onClick={() => void audit.refetch()}
@@ -88,7 +90,7 @@ export function AuditPanel({
           </p>
           <button
             type="button"
-            className="text-action"
+            className={uiStyles.textAction}
             onClick={() => void audit.refetch()}
           >
             Thử lại
@@ -143,7 +145,7 @@ export function AuditPanel({
             <div>
               <button
                 type="button"
-                className="text-action"
+                className={uiStyles.textAction}
                 disabled={page === 1 || audit.isFetching}
                 onClick={() => setPage((current) => current - 1)}
               >
@@ -151,7 +153,7 @@ export function AuditPanel({
               </button>
               <button
                 type="button"
-                className="text-action"
+                className={uiStyles.textAction}
                 disabled={page >= totalPages || audit.isFetching}
                 onClick={() => setPage((current) => current + 1)}
               >

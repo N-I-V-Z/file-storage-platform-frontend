@@ -1,5 +1,7 @@
 "use client";
 
+import { uiStyles } from "@/src/components/ui/tailwind-styles";
+
 import Image from "next/image";
 import { useEffect, useRef, useState } from "react";
 import { fetchPreview } from "../api/download.api";
@@ -53,7 +55,7 @@ export function FilePreview({
         <button
           ref={closeButton}
           type="button"
-          className="text-action"
+          className={uiStyles.textAction}
           onClick={onClose}
         >
           Đóng xem trước

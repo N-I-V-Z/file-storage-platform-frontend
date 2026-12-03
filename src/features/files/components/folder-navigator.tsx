@@ -1,5 +1,7 @@
 "use client";
 
+import { uiStyles } from "@/src/components/ui/tailwind-styles";
+
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import {
@@ -343,7 +345,7 @@ export function FolderNavigator({
           Không thể tải folder.{" "}
           <button
             type="button"
-            className="text-action"
+            className={uiStyles.textAction}
             onClick={() => void foldersQuery.refetch()}
           >
             Thử lại
@@ -393,17 +395,17 @@ export function FolderNavigator({
                 {actionError}
               </p>
             ) : null}
-            <div className="mt-6 flex flex-wrap justify-end gap-2.5 [&_.button]:min-h-9.5 [&_.button]:px-3.5 [&_.button]:text-xs">
+            <div className="mt-6 flex flex-wrap justify-end gap-2.5 [&_button]:min-h-9.5 [&_button]:px-3.5 [&_button]:text-xs">
               <button
                 type="button"
-                className="button button-outline"
+                className={uiStyles.buttonOutline}
                 onClick={() => setMode(null)}
               >
                 Hủy
               </button>
               <button
                 type="submit"
-                className="button button-primary"
+                className={uiStyles.buttonPrimary}
                 disabled={saveMutation.isPending}
               >
                 Lưu folder
@@ -445,10 +447,10 @@ export function FolderNavigator({
             {actionError}
           </p>
         ) : null}
-        <div className="mt-6 flex flex-wrap justify-end gap-2.5 [&_.button]:min-h-9.5 [&_.button]:px-3.5 [&_.button]:text-xs">
+        <div className="mt-6 flex flex-wrap justify-end gap-2.5 [&_button]:min-h-9.5 [&_button]:px-3.5 [&_button]:text-xs">
           <button
             type="button"
-            className="button button-outline"
+            className={uiStyles.buttonOutline}
             autoFocus
             onClick={() => setConfirmId(null)}
           >
@@ -456,7 +458,7 @@ export function FolderNavigator({
           </button>
           <button
             type="button"
-            className="button border-red-700 bg-red-700 text-white hover:border-red-800 hover:bg-red-800"
+            className={uiStyles.buttonDanger}
             disabled={deleteMutation.isPending}
             onClick={() => confirmId && void remove(confirmId)}
           >

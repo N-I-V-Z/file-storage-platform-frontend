@@ -1,3 +1,4 @@
+import { uiStyles } from "@/src/components/ui/tailwind-styles";
 import type { Metadata } from "next";
 import { ArrowDownToLine, KeyRound, Server, UploadCloud } from "lucide-react";
 import { CodeBlock } from "@/src/features/docs/components/code-block";
@@ -36,7 +37,7 @@ export default function DocsPage() {
   return (
     <DocsShell>
       <header className="border-b border-slate-200 pt-5 pb-12" id="bat-dau">
-        <span className="eyebrow">DEVELOPER DOCS / API KEY</span>
+        <span className={uiStyles.eyebrow}>DEVELOPER DOCS / API KEY</span>
         <h1 className="my-4 max-w-[790px] text-[clamp(34px,4.4vw,58px)] leading-[1.1] max-[650px]:text-[34px]">
           Kết nối ứng dụng của bạn với dịch vụ lưu trữ.
         </h1>
@@ -56,7 +57,7 @@ export default function DocsPage() {
       </header>
 
       <section className={docsSectionClass} aria-labelledby="quickstart-title">
-        <span className="eyebrow">TRƯỚC KHI GỌI API</span>
+        <span className={uiStyles.eyebrow}>TRƯỚC KHI GỌI API</span>
         <h2 id="quickstart-title">Chuẩn bị ba giá trị</h2>
         <div className="my-[27px] grid gap-[13px] min-[651px]:grid-cols-3 [&_article]:rounded-xl [&_article]:border [&_article]:border-slate-200 [&_article]:bg-white [&_article]:p-[19px] [&_article]:shadow-[0_1px_3px_rgba(15,23,42,0.04)] [&_h3]:mt-4 [&_h3]:mb-[7px] [&_h3]:text-[15px]">
           <article>
@@ -105,7 +106,7 @@ export FILE_STORAGE_FILE_ID="<file-uuid>"`}
       </section>
 
       <section className={docsSectionClass} id="endpoint">
-        <span className="eyebrow">API REFERENCE / API KEY ONLY</span>
+        <span className={uiStyles.eyebrow}>API REFERENCE / API KEY ONLY</span>
         <h2>Bốn thao tác dành cho ứng dụng bên thứ ba</h2>
         <p>
           Upload nhận PNG, JPEG, WebP, PDF, MP4 và ZIP; giới hạn mặc định là 512
@@ -232,7 +233,7 @@ export FILE_STORAGE_FILE_ID="<file-uuid>"`}
       </section>
 
       <section className={docsSectionClass} id="phan-hoi">
-        <span className="eyebrow">RESPONSE & XỬ LÝ LỖI</span>
+        <span className={uiStyles.eyebrow}>RESPONSE & XỬ LÝ LỖI</span>
         <h2>Đọc phản hồi đúng định dạng</h2>
         <p>
           Các thao tác JSON thành công trả <code>success: true</code>,{" "}
@@ -263,7 +264,7 @@ export FILE_STORAGE_FILE_ID="<file-uuid>"`}
       </section>
 
       <section className={docsSectionClass} id="ai-skill">
-        <span className="eyebrow">AI CODING / TÀI LIỆU MÁY ĐỌC</span>
+        <span className={uiStyles.eyebrow}>AI CODING / TÀI LIỆU MÁY ĐỌC</span>
         <h2>Đưa contract tích hợp vào AI coding</h2>
         <p>
           File chỉ mô tả các endpoint API key ở trên, không chứa key thật. Khi
@@ -272,7 +273,7 @@ export FILE_STORAGE_FILE_ID="<file-uuid>"`}
           <code>FILE_STORAGE_API_KEY</code> qua môi trường an toàn của công cụ.
         </p>
         <a
-          className="button button-primary"
+          className={uiStyles.buttonPrimary}
           href="/file-storage-platform-skill.md"
           download="file-storage-platform-skill.md"
         >

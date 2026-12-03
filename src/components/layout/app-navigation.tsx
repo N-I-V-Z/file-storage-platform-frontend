@@ -1,5 +1,7 @@
 "use client";
 
+import { uiStyles } from "@/src/components/ui/tailwind-styles";
+
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useState, type ReactNode } from "react";
@@ -77,13 +79,13 @@ export function AppSidebar({
         aria-label="Điều hướng workspace"
       >
         <Link
-          className="brand px-2 pb-[25px] text-xl max-[850px]:pb-2.5"
+          className={`${uiStyles.brand} px-2 pb-[25px] text-xl max-[850px]:pb-2.5`}
           href="/"
           onClick={() => setOpen(false)}
         >
-          <span className="brand-symbol">F</span>
+          <span className={uiStyles.brandSymbol}>F</span>
           <span>
-            file<span className="brand-muted">stack</span>
+            file<span className={uiStyles.brandMuted}>stack</span>
           </span>
         </Link>
         {children}
@@ -139,7 +141,7 @@ export function AppSidebar({
           </button>
         </div>
         {error && (
-          <p className="form-error" role="alert">
+          <p className={uiStyles.formError} role="alert">
             {error}
           </p>
         )}

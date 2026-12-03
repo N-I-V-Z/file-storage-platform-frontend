@@ -1,5 +1,7 @@
 "use client";
 
+import { uiStyles } from "@/src/components/ui/tailwind-styles";
+
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { useRef, useState, type KeyboardEvent } from "react";
@@ -167,7 +169,7 @@ export function ProjectWorkspace({ userId }: { userId: string }) {
             </p>
             <button
               type="button"
-              className="text-action"
+              className={uiStyles.textAction}
               onClick={() => void projectsQuery.refetch()}
             >
               Thử lại
@@ -205,7 +207,7 @@ export function ProjectWorkspace({ userId }: { userId: string }) {
         <button
           ref={createTrigger}
           type="button"
-          className="button button-outline mx-2 mt-[9px] !min-h-[42px] !w-[calc(100%-16px)] !justify-start !gap-[7px] !px-2.5"
+          className={`${uiStyles.buttonOutline} mx-2 mt-[9px] !min-h-[42px] !w-[calc(100%-16px)] !justify-start !gap-[7px] !px-2.5`}
           disabled={keyIssuing}
           onClick={() => {
             setFormError("");
@@ -235,26 +237,30 @@ export function ProjectWorkspace({ userId }: { userId: string }) {
               {...register("name")}
             />
             {errors.name && (
-              <p id="project-name-error" className="field-error" role="alert">
+              <p
+                id="project-name-error"
+                className={uiStyles.fieldError}
+                role="alert"
+              >
                 {errors.name.message}
               </p>
             )}
             {formError && (
-              <p className="form-error" role="alert">
+              <p className={uiStyles.formError} role="alert">
                 {formError}
               </p>
             )}
-            <div className="form-actions">
+            <div className={uiStyles.formActions}>
               <button
                 type="button"
-                className="button button-outline"
+                className={uiStyles.buttonOutline}
                 onClick={cancelCreate}
               >
                 Hủy
               </button>
               <button
                 type="submit"
-                className="button button-primary"
+                className={uiStyles.buttonPrimary}
                 disabled={createMutation.isPending || keyIssuing}
                 aria-busy={createMutation.isPending}
               >
@@ -275,7 +281,7 @@ export function ProjectWorkspace({ userId }: { userId: string }) {
           <>
             <div className="flex items-center justify-between gap-5 max-[620px]:flex-col max-[620px]:items-start max-[620px]:gap-2.5">
               <div>
-                <span className="eyebrow">PROJECT ĐANG CHỌN</span>
+                <span className={uiStyles.eyebrow}>PROJECT ĐANG CHỌN</span>
                 <h2 className="mt-2 text-[clamp(28px,3vw,38px)] tracking-[-0.045em] [overflow-wrap:anywhere]">
                   {selected.name}
                 </h2>

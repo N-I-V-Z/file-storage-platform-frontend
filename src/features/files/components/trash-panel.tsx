@@ -1,5 +1,7 @@
 "use client";
 
+import { uiStyles } from "@/src/components/ui/tailwind-styles";
+
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
 import { formatBytes } from "@/src/features/projects/usage-format";
@@ -95,7 +97,7 @@ export function TrashPanel({
     >
       <div className={fileStyles.heading}>
         <div>
-          <span className="eyebrow">LƯU GIỮ 30 NGÀY</span>
+          <span className={uiStyles.eyebrow}>LƯU GIỮ 30 NGÀY</span>
           <h3 id="trash-heading" className={fileStyles.title}>
             Thùng rác
           </h3>
@@ -119,7 +121,7 @@ export function TrashPanel({
             <p role="alert">Không thể tải thùng rác.</p>
             <button
               type="button"
-              className="text-action"
+              className={uiStyles.textAction}
               onClick={() => void trashQuery.refetch()}
             >
               Thử lại
@@ -151,7 +153,7 @@ export function TrashPanel({
                 <div className={fileStyles.actions}>
                   <button
                     type="button"
-                    className="text-action"
+                    className={uiStyles.textAction}
                     aria-label={`Khôi phục ${file.originalName}`}
                     disabled={busy}
                     onClick={() => void action(file.id, "restore")}
@@ -160,7 +162,7 @@ export function TrashPanel({
                   </button>
                   <button
                     type="button"
-                    className="text-action"
+                    className={uiStyles.textAction}
                     disabled={busy}
                     aria-label={`Xóa vĩnh viễn ${file.originalName}`}
                     aria-expanded={confirmId === file.id}
@@ -180,7 +182,7 @@ export function TrashPanel({
                     </p>
                     <button
                       type="button"
-                      className="button button-outline"
+                      className={uiStyles.buttonOutline}
                       disabled={busy}
                       onClick={() => {
                         setConfirmId(null);
@@ -191,7 +193,7 @@ export function TrashPanel({
                     </button>
                     <button
                       type="button"
-                      className="button border-red-700 bg-red-700 text-white hover:border-red-800 hover:bg-red-800"
+                      className={uiStyles.buttonDanger}
                       disabled={busy}
                       onClick={() => void action(file.id, "purge")}
                     >
@@ -205,7 +207,7 @@ export function TrashPanel({
         ) : null}
       </div>
       {actionError ? (
-        <p role="alert" className="form-error">
+        <p role="alert" className={uiStyles.formError}>
           {actionError}
         </p>
       ) : null}
@@ -220,7 +222,7 @@ export function TrashPanel({
           <div>
             <button
               type="button"
-              className="button button-outline"
+              className={uiStyles.buttonOutline}
               disabled={page <= 1}
               onClick={() => setPage(page - 1)}
             >
@@ -228,7 +230,7 @@ export function TrashPanel({
             </button>
             <button
               type="button"
-              className="button button-outline"
+              className={uiStyles.buttonOutline}
               disabled={page * params.pageSize >= trashQuery.data.total}
               onClick={() => setPage(page + 1)}
             >

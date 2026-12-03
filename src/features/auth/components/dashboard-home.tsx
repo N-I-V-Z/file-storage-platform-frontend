@@ -1,5 +1,7 @@
 "use client";
 
+import { uiStyles } from "@/src/components/ui/tailwind-styles";
+
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect } from "react";
@@ -16,18 +18,18 @@ export function DashboardHome() {
 
   if (connectionError && !user)
     return (
-      <main className="dashboard-error">
-        <div className="dashboard-error-card">
+      <main className={uiStyles.dashboardError}>
+        <div className={uiStyles.dashboardErrorCard}>
           <h1>Chưa xác minh được phiên</h1>
           <p>Kiểm tra kết nối, thử lại hoặc đăng nhập để mở workspace.</p>
           <button
             type="button"
-            className="button button-primary"
+            className={uiStyles.buttonPrimary}
             onClick={retrySession}
           >
             Thử kết nối lại
           </button>
-          <Link className="button button-outline" href="/login">
+          <Link className={uiStyles.buttonOutline} href="/login">
             Đăng nhập
           </Link>
         </div>
@@ -36,7 +38,7 @@ export function DashboardHome() {
 
   if (pending || !user)
     return (
-      <main className="dashboard-loading" role="status">
+      <main className={uiStyles.dashboardLoading} role="status">
         Đang kiểm tra phiên đăng nhập...
       </main>
     );

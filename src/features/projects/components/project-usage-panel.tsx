@@ -1,5 +1,7 @@
 "use client";
 
+import { uiStyles } from "@/src/components/ui/tailwind-styles";
+
 import { motion, useReducedMotion } from "framer-motion";
 import { useProjectUsage } from "../hooks/use-project-usage";
 import { useProjectUsageBreakdown } from "../hooks/use-project-usage-breakdown";
@@ -43,7 +45,7 @@ export function ProjectUsagePanel({
     >
       <div className="flex flex-wrap items-end justify-between gap-x-5 gap-y-2">
         <div>
-          <span className="eyebrow">BỘ NHỚ</span>
+          <span className={uiStyles.eyebrow}>BỘ NHỚ</span>
           <h3
             id="usage-heading"
             className="mt-[5px] text-[19px] tracking-[-0.035em]"
@@ -70,7 +72,7 @@ export function ProjectUsagePanel({
           </p>
           <button
             type="button"
-            className="text-action"
+            className={uiStyles.textAction}
             onClick={() => void usageQuery.refetch()}
           >
             Thử tải dung lượng
@@ -140,7 +142,7 @@ export function ProjectUsagePanel({
             </p>
             <button
               type="button"
-              className="text-action"
+              className={uiStyles.textAction}
               onClick={() => void breakdownQuery.refetch()}
             >
               Thử tải chi tiết

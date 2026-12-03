@@ -1,5 +1,7 @@
 "use client";
 
+import { uiStyles } from "@/src/components/ui/tailwind-styles";
+
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useState } from "react";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
@@ -146,7 +148,7 @@ export function FileExplorer({
     <section className={fileStyles.section} aria-labelledby="files-heading">
       <div className={fileStyles.heading}>
         <div>
-          <span className="eyebrow">THƯ VIỆN PROJECT</span>
+          <span className={uiStyles.eyebrow}>THƯ VIỆN PROJECT</span>
           <h3 id="files-heading" className={fileStyles.title}>
             Tệp của bạn
           </h3>
@@ -192,7 +194,11 @@ export function FileExplorer({
             {...register("search")}
           />
           {errors.search ? (
-            <p id="file-search-error" role="alert" className="field-error">
+            <p
+              id="file-search-error"
+              role="alert"
+              className={uiStyles.fieldError}
+            >
               {errors.search.message}
             </p>
           ) : null}
@@ -231,7 +237,7 @@ export function FileExplorer({
         </div>
         <button
           type="submit"
-          className="button button-outline !min-h-[42px] !px-[14px]"
+          className={`${uiStyles.buttonOutline} !min-h-[42px] !px-[14px]`}
         >
           Áp dụng
         </button>
@@ -248,7 +254,7 @@ export function FileExplorer({
             <p role="alert">Không thể tải tệp.</p>
             <button
               type="button"
-              className="text-action"
+              className={uiStyles.textAction}
               onClick={() => void filesQuery.refetch()}
             >
               Thử tải tệp
@@ -293,7 +299,7 @@ export function FileExplorer({
               </p>
               <button
                 type="button"
-                className="button button-primary"
+                className={uiStyles.buttonPrimary}
                 onClick={() => document.getElementById("upload-files")?.click()}
               >
                 Tải tệp lên
@@ -319,7 +325,7 @@ export function FileExplorer({
                   {canPreview(file) ? (
                     <button
                       type="button"
-                      className="text-action"
+                      className={uiStyles.textAction}
                       aria-label={`Xem ${file.originalName}`}
                       onClick={() => setPreviewFile(file)}
                     >
@@ -333,7 +339,7 @@ export function FileExplorer({
                   ) : null}
                   <button
                     type="button"
-                    className="text-action"
+                    className={uiStyles.textAction}
                     aria-label={`Chia sẻ ${file.originalName}`}
                     aria-expanded={shareFile?.id === file.id}
                     onClick={() =>
@@ -346,7 +352,7 @@ export function FileExplorer({
                   </button>
                   <button
                     type="button"
-                    className="text-action"
+                    className={uiStyles.textAction}
                     aria-label={`Tải ${file.originalName}`}
                     disabled={downloadingId === file.id}
                     onClick={() => void download(file)}
@@ -355,7 +361,7 @@ export function FileExplorer({
                   </button>
                   <button
                     type="button"
-                    className="text-action"
+                    className={uiStyles.textAction}
                     aria-label={`Chuyển ${file.originalName} vào thùng rác`}
                     aria-expanded={confirmTrashId === file.id}
                     disabled={trashMutation.isPending}
@@ -375,7 +381,7 @@ export function FileExplorer({
                     </p>
                     <button
                       type="button"
-                      className="button button-outline"
+                      className={uiStyles.buttonOutline}
                       disabled={trashMutation.isPending}
                       onClick={() => {
                         setConfirmTrashId(null);
@@ -386,14 +392,14 @@ export function FileExplorer({
                     </button>
                     <button
                       type="button"
-                      className="button border-red-700 bg-red-700 text-white hover:border-red-800 hover:bg-red-800"
+                      className={uiStyles.buttonDanger}
                       disabled={trashMutation.isPending}
                       onClick={() => void trash(file.id)}
                     >
                       Chuyển vào thùng rác
                     </button>
                     {trashError ? (
-                      <p role="alert" className="form-error">
+                      <p role="alert" className={uiStyles.formError}>
                         {trashError}
                       </p>
                     ) : null}
@@ -406,7 +412,7 @@ export function FileExplorer({
       </div>
 
       {downloadError ? (
-        <p role="alert" className="form-error">
+        <p role="alert" className={uiStyles.formError}>
           {downloadError}
         </p>
       ) : null}
@@ -436,7 +442,7 @@ export function FileExplorer({
           <div>
             <button
               type="button"
-              className="button button-outline"
+              className={uiStyles.buttonOutline}
               disabled={params.page <= 1}
               onClick={() =>
                 setParams((current) => ({ ...current, page: current.page - 1 }))
@@ -446,7 +452,7 @@ export function FileExplorer({
             </button>
             <button
               type="button"
-              className="button button-outline"
+              className={uiStyles.buttonOutline}
               disabled={params.page >= totalPages}
               onClick={() =>
                 setParams((current) => ({ ...current, page: current.page + 1 }))
