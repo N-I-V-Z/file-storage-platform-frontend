@@ -140,7 +140,7 @@ export function ProjectWorkspace({ userId }: { userId: string }) {
   return (
     <section id="projects" className="workspace-layout" aria-label="Projects">
       <AppSidebar current="workspace">
-        <div className="rail-heading">
+        <div className="rail-heading px-2 pt-2.5 pb-2">
           <h2>Projects</h2>
           <span>{projects.length}</span>
         </div>
@@ -186,7 +186,7 @@ export function ProjectWorkspace({ userId }: { userId: string }) {
         <button
           ref={createTrigger}
           type="button"
-          className="button button-outline rail-create"
+          className="button button-outline rail-create mx-2 mt-[9px] !w-[calc(100%-16px)] !justify-start"
           disabled={keyIssuing}
           onClick={() => {
             setFormError("");
