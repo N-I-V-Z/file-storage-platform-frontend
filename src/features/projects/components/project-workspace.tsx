@@ -144,18 +144,27 @@ export function ProjectWorkspace({ userId }: { userId: string }) {
       aria-label="Projects"
     >
       <AppSidebar current="workspace">
-        <div className="rail-heading px-2 pt-2.5 pb-2">
-          <h2>Projects</h2>
-          <span>{projects.length}</span>
+        <div className="flex items-center justify-between gap-3 px-2 pt-2.5 pb-2">
+          <h2 className="m-0 text-xs font-semibold tracking-[0.11em] text-slate-600 uppercase">
+            Projects
+          </h2>
+          <span className="font-mono text-xs font-semibold text-slate-600">
+            {projects.length}
+          </span>
         </div>
         {projectsQuery.isPending ? (
-          <p className="rail-message" role="status">
+          <p
+            className="mx-2 mb-3 text-[13px] leading-[1.5] text-slate-600"
+            role="status"
+          >
             Đang tải project...
           </p>
         ) : null}
         {projectsQuery.isError && !projectsQuery.data ? (
-          <div className="rail-message">
-            <p role="alert">Không thể tải project.</p>
+          <div className="mx-2 mb-3 text-[13px] leading-[1.5] text-slate-600">
+            <p className="mb-[7px]" role="alert">
+              Không thể tải project.
+            </p>
             <button
               type="button"
               className="text-action"
@@ -166,15 +175,21 @@ export function ProjectWorkspace({ userId }: { userId: string }) {
           </div>
         ) : null}
         {projectsQuery.isSuccess && projects.length === 0 ? (
-          <p className="rail-message">Chưa có project nào</p>
+          <p className="mx-2 mb-3 text-[13px] leading-[1.5] text-slate-600">
+            Chưa có project nào
+          </p>
         ) : null}
         {projects.length > 0 ? (
-          <div className="project-switcher">
-            <label htmlFor="project-switcher">
+          <div className="px-2">
+            <label
+              htmlFor="project-switcher"
+              className="my-[4px_8px] flex items-center gap-1.5 text-[11px] font-bold text-slate-600"
+            >
               <FolderOpen size={16} strokeWidth={1.5} /> Project hiện tại
             </label>
             <select
               id="project-switcher"
+              className="block min-h-[42px] w-full rounded-lg border border-slate-200 bg-slate-50 px-2.5 text-[13px] font-bold text-slate-900"
               value={selected?.id ?? ""}
               disabled={keyIssuing}
               onChange={(event) => selectProject(event.target.value)}
@@ -205,12 +220,15 @@ export function ProjectWorkspace({ userId }: { userId: string }) {
           <form
             id="create-project-form"
             noValidate
-            className="rail-form"
+            className="mx-1 mt-[14px] mb-0.5 grid gap-[9px]"
             onSubmit={handleSubmit(submit)}
           >
-            <label htmlFor="project-name">Tên project</label>
+            <label htmlFor="project-name" className="text-xs font-bold">
+              Tên project
+            </label>
             <input
               id="project-name"
+              className="h-[42px] w-full rounded-lg border border-slate-300 px-[11px] aria-invalid:border-red-600"
               autoFocus
               aria-invalid={Boolean(errors.name)}
               aria-describedby={errors.name ? "project-name-error" : undefined}
@@ -362,7 +380,7 @@ export function ProjectWorkspace({ userId }: { userId: string }) {
         ) : (
           <div className="flex min-h-[320px] flex-col items-center justify-center gap-2.5 text-center [&_h2]:mt-[9px] [&_h2]:text-[23px] [&_h2]:tracking-[-0.035em] [&_p]:m-0 [&_p]:max-w-[340px] [&_p]:text-sm [&_p]:leading-[1.6] [&_p]:text-slate-600">
             <FolderOpen
-              className="coming-icon"
+              className="grid size-[54px] place-items-center rounded-xl bg-[#e9efff] text-[27px] text-blue-600"
               size={38}
               strokeWidth={1.5}
               aria-hidden="true"

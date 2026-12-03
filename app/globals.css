@@ -220,36 +220,6 @@ button {
   font-size: 13px;
   line-height: 1.5;
 }
-.coming-soon {
-  display: flex;
-  align-items: center;
-  gap: 22px;
-  margin-top: 60px;
-  padding: 32px;
-  border: 1px solid var(--line);
-  border-radius: 14px;
-  background: white;
-}
-.coming-icon {
-  display: grid;
-  place-items: center;
-  flex: 0 0 54px;
-  width: 54px;
-  height: 54px;
-  border-radius: 12px;
-  background: #e9efff;
-  color: var(--blue);
-  font-size: 27px;
-}
-.coming-soon h2 {
-  margin: 0 0 5px;
-  font-size: 18px;
-}
-.coming-soon p {
-  margin: 0;
-  color: var(--muted);
-  font-size: 14px;
-}
 .dashboard-loading {
   display: grid;
   min-height: 100vh;
@@ -399,10 +369,6 @@ button {
   .header-actions .text-link {
     display: none;
   }
-  .coming-soon {
-    align-items: flex-start;
-    padding: 22px;
-  }
 }
 @media (prefers-reduced-motion: reduce) {
   *,
@@ -413,45 +379,6 @@ button {
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
   }
-}
-.project-rail {
-  min-width: 0;
-  border: 1px solid var(--line);
-  border-radius: 10px;
-  background: var(--white);
-}
-.project-rail {
-  padding: 19px 13px 14px;
-  box-shadow: 0 6px 22px #1e3a6410;
-}
-.rail-heading {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  gap: 12px;
-  padding: 0 8px 13px;
-}
-.rail-heading h2 {
-  margin: 0;
-  font-size: 12px;
-  letter-spacing: 0.11em;
-  text-transform: uppercase;
-  color: var(--muted);
-}
-.rail-heading span {
-  color: var(--muted);
-  font:
-    600 12px var(--font-geist-mono),
-    monospace;
-}
-.rail-message {
-  margin: 0 8px 12px;
-  color: var(--muted);
-  font-size: 13px;
-  line-height: 1.5;
-}
-.rail-message p {
-  margin: 0 0 7px;
 }
 .text-action {
   display: inline-flex;
@@ -496,67 +423,6 @@ button {
   cursor: not-allowed;
   opacity: 0.55;
 }
-.project-list {
-  margin: 0;
-  padding: 0;
-  list-style: none;
-  display: grid;
-  gap: 3px;
-}
-.project-item {
-  width: 100%;
-  min-height: 46px;
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  padding: 9px 11px;
-  border: 0;
-  border-radius: 8px;
-  background: transparent;
-  color: var(--ink);
-  text-align: left;
-  font-size: 13px;
-  font-weight: 630;
-  overflow-wrap: anywhere;
-}
-.project-item:hover {
-  background: var(--surface-soft);
-}
-.project-item[aria-current="true"] {
-  background: var(--surface-blue);
-  color: var(--blue-dark);
-  box-shadow: inset 3px 0 var(--blue);
-}
-.project-item-icon {
-  color: var(--blue);
-  display: inline-flex;
-  flex: 0 0 18px;
-}
-.project-item-icon svg {
-  width: 18px;
-  height: 18px;
-}
-.rail-form {
-  margin: 14px 4px 2px;
-  display: grid;
-  gap: 9px;
-}
-.rail-form label {
-  font-size: 12px;
-  font-weight: 700;
-}
-.rail-form input {
-  width: 100%;
-  height: 42px;
-  padding: 0 11px;
-  border: 1px solid #cbd6e5;
-  border-radius: 8px;
-  background: white;
-  color: var(--ink);
-}
-.rail-form input[aria-invalid="true"] {
-  border-color: var(--error);
-}
 .form-actions {
   display: flex;
   justify-content: flex-end;
@@ -567,11 +433,6 @@ button {
 .form-actions .button {
   min-height: 40px;
   padding: 0 12px;
-}
-.detail-intro {
-  margin: 9px 0 26px;
-  color: var(--muted);
-  font-size: 14px;
 }
 .usage-section {
   padding: clamp(18px, 2.5vw, 26px);
@@ -1062,11 +923,6 @@ button {
   margin: 0;
   color: var(--muted);
   font-size: 13px;
-}
-@media (max-width: 850px) {
-  .project-rail {
-    padding: 18px;
-  }
 }
 
 .keys-section {
@@ -1584,8 +1440,7 @@ pre,
 .text-action,
 .icon-action,
 input,
-select,
-.project-item {
+select {
   transition:
     background-color 0.24s ease,
     border-color 0.24s ease,
@@ -1602,7 +1457,6 @@ select,
 .text-action {
   text-decoration: none;
 }
-.project-rail,
 .usage-section {
   border-color: rgba(226, 232, 240, 0.9);
   box-shadow: 0 1px 3px rgba(15, 23, 42, 0.04);
@@ -1612,37 +1466,12 @@ select,
   .text-action,
   .icon-action,
   input,
-  select,
-  .project-item {
+  select {
     transition: none;
   }
 }
 
 /* Full-height application shell */
-.project-switcher {
-  padding: 0 8px;
-}
-.project-switcher label {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  margin: 4px 0 8px;
-  color: var(--muted);
-  font-size: 11px;
-  font-weight: 700;
-}
-.project-switcher select {
-  display: block;
-  width: 100%;
-  min-height: 42px;
-  padding: 0 10px;
-  border: 1px solid var(--line);
-  border-radius: 8px;
-  background: #f8fafc;
-  color: var(--ink);
-  font-size: 13px;
-  font-weight: 700;
-}
 .upload-drop {
   transition:
     transform 0.24s,
