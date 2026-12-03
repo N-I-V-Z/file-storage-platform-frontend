@@ -139,10 +139,84 @@ export FILE_STORAGE_FILE_ID="<file-uuid>"`}
                 <dd>{endpoint.errors}</dd>
               </div>
             </dl>
+            {endpoint.options ? (
+              <div className="my-5 overflow-x-auto rounded-xl border border-slate-200 bg-white">
+                <table className="w-full min-w-[540px] border-collapse text-left text-sm text-slate-700">
+                  <caption className="px-4 py-3 text-left font-semibold text-slate-900">
+                    Tham số và header có thể truyền
+                  </caption>
+                  <thead className="bg-slate-50 text-xs font-semibold uppercase tracking-wide text-slate-600">
+                    <tr>
+                      <th className="px-4 py-3">Tên</th>
+                      <th className="px-4 py-3">Bắt buộc</th>
+                      <th className="px-4 py-3">Cách dùng</th>
+                    </tr>
+                  </thead>
+                  <tbody className="divide-y divide-slate-100">
+                    {endpoint.options.map((option) => (
+                      <tr key={option.name}>
+                        <th
+                          scope="row"
+                          className="px-4 py-3 align-top font-mono text-xs font-medium text-slate-900"
+                        >
+                          {option.name}
+                        </th>
+                        <td className="px-4 py-3 align-top">
+                          {option.required}
+                        </td>
+                        <td className="px-4 py-3 leading-relaxed">
+                          {option.description}
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            ) : null}
             <CodeBlock
               label={`cURL · ${endpoint.title}`}
               code={curlExample(endpoint, baseUrl)}
             />
+            {endpoint.method === "POST" ? (
+              <>
+                <p className="my-4 text-sm leading-7 text-slate-700">
+                  Ví dụ chọn folder <code>images</code> đã tạo trong dashboard
+                  và gửi checksum. Tên folder được trim, dài 1–120 ký tự, không
+                  chứa dấu <code>/</code>, <code>\</code> hoặc ký tự điều khiển.
+                  Tên có dấu cần mã hóa bằng <code>encodeURIComponent</code>{" "}
+                  trước khi đặt vào header. Header cũ <code>X-Folder-Id</code>{" "}
+                  trả 400. Trong ví dụ Bash, tính <code>FILE_SHA256</code> từ
+                  nội dung tệp bằng <code>sha256sum ./example.pdf</code> trước
+                  khi gọi.
+                </p>
+                <CodeBlock
+                  label="cURL · Upload với folder và checksum"
+                  code={`curl -i -X POST "${baseUrl}/projects/\${FILE_STORAGE_PROJECT_ID}/files" \\
+  -H "Authorization: ApiKey \${FILE_STORAGE_API_KEY}" \\
+  -H "X-Folder-Name: images" \\
+  -H "X-Content-SHA256: \${FILE_SHA256}" \\
+  -F "file=@./example.pdf"`}
+                />
+              </>
+            ) : null}
+            {endpoint.method === "GET" &&
+            endpoint.path.endsWith("/download") ? (
+              <>
+                <p className="my-4 text-sm leading-7 text-slate-700">
+                  Đọc <code>ETag</code> bằng HEAD, rồi gửi một byte range để
+                  tiếp tục tải. <code>If-Range</code> không khớp sẽ trả toàn
+                  tệp; kiểm tra mã 200/206 trước khi ghi nối vào file.
+                </p>
+                <CodeBlock
+                  label="cURL · Tải một khoảng byte"
+                  code={`curl -fL "${baseUrl}/projects/\${FILE_STORAGE_PROJECT_ID}/files/\${FILE_STORAGE_FILE_ID}/download" \\
+  -H "Authorization: ApiKey \${FILE_STORAGE_API_KEY}" \\
+  -H "Range: bytes=0-1023" \\
+  -H "If-Range: \${FILE_ETAG}" \\
+  --output chunk.bin`}
+                />
+              </>
+            ) : null}
           </article>
         ))}
       </section>
@@ -157,6 +231,11 @@ export FILE_STORAGE_FILE_ID="<file-uuid>"`}
           binary stream; HEAD download chỉ trả header. Khi lỗi, kiểm tra HTTP
           status cùng <code>error.code</code>, <code>error.message</code> và{" "}
           <code>error.details</code>.
+        </p>
+        <p className="my-4 text-sm leading-7 text-slate-700">
+          Range không hợp lệ trả <code>416</code> cùng header{" "}
+          <code>Content-Range: bytes */&lt;size&gt;</code> và không có JSON
+          body.
         </p>
         <CodeBlock
           label="Ví dụ phản hồi upload"

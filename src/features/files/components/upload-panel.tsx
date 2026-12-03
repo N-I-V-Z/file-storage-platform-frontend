@@ -4,7 +4,12 @@ import { useQueryClient } from "@tanstack/react-query";
 import { useEffect, useRef, useState } from "react";
 import { projectKeys } from "@/src/features/projects/api/projects.keys";
 import { ApiError } from "@/src/lib/http/api-client";
-import { uploadFile, validateLocalFile } from "../api/upload.api";
+import {
+  uploadFile,
+  validateLocalFile,
+  type UploadFolder,
+} from "../api/upload.api";
+import { useFolders } from "../hooks/use-folders";
 
 type UploadTask = {
   id: number;
@@ -13,7 +18,9 @@ type UploadTask = {
   state: "queued" | "uploading" | "ready" | "failed" | "cancelled";
   message?: string;
 };
-type PendingUpload = Pick<UploadTask, "id" | "file"> & { folderId?: string };
+type PendingUpload = Pick<UploadTask, "id" | "file"> & {
+  folder?: UploadFolder;
+};
 const MAX_ACTIVE_UPLOADS = 2;
 
 function errorMessage(error: unknown) {
@@ -40,6 +47,7 @@ export function UploadPanel({
   folderId?: string;
 }) {
   const queryClient = useQueryClient();
+  const foldersQuery = useFolders(userId, projectId);
   const [tasks, setTasks] = useState<UploadTask[]>([]);
   const [dragging, setDragging] = useState(false);
   const nextId = useRef(0);
@@ -93,7 +101,7 @@ export function UploadPanel({
     }
   }
 
-  async function run({ id, file, folderId: targetFolderId }: PendingUpload) {
+  async function run({ id, file, folder }: PendingUpload) {
     const controller = new AbortController();
     controllers.current.set(id, controller);
     update(id, { state: "uploading", progress: 0, message: undefined });
@@ -102,7 +110,7 @@ export function UploadPanel({
       await uploadFile(
         projectId,
         file,
-        targetFolderId,
+        folder,
         controller.signal,
         (loaded, total) => {
           update(id, {
@@ -142,8 +150,23 @@ export function UploadPanel({
       update(id, { state: "failed", message: validation });
       return;
     }
+    const folder =
+      folderId && folderId !== "root"
+        ? foldersQuery.data?.find((item) => item.id === folderId)
+        : undefined;
+    if (folderId && folderId !== "root" && !folder) {
+      update(id, {
+        state: "failed",
+        message: "Không tìm thấy folder đã chọn. Hãy tải lại danh sách folder.",
+      });
+      return;
+    }
     update(id, { state: "queued", progress: 0, message: undefined });
-    queue.current.push({ id, file, folderId });
+    queue.current.push({
+      id,
+      file,
+      folder: folder ? { id: folder.id, name: folder.name } : undefined,
+    });
     pump();
   }
 

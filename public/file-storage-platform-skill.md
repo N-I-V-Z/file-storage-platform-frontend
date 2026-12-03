@@ -30,7 +30,15 @@ These are the complete API-key operations. Project management, file listing, fol
 
 ## Upload
 
-Send `multipart/form-data` with exactly one part named `file`. Let the HTTP client set the multipart boundary. Optional request headers are `X-Folder-Id: <folder-uuid>` and `X-Content-SHA256: <64 lowercase hex characters>`. Supported types are PNG, JPEG, WebP, PDF, MP4, and ZIP. The default per-file limit is 512 MiB; the server may configure a different limit.
+Send `multipart/form-data` with exactly one part named `file`. Let the HTTP client set the multipart boundary. Supported types are PNG, JPEG, WebP, PDF, MP4, and ZIP. The default per-file limit is 512 MiB; the server may configure a different limit.
+
+| Input                         | Required | Meaning                                                                                                                                                                                                                                                                                                                                                                                                              |
+| ----------------------------- | -------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `projectId` path parameter    | Yes      | Project UUID associated with the API key.                                                                                                                                                                                                                                                                                                                                                                            |
+| `Authorization: ApiKey <key>` | Yes      | Key with `files:write` scope.                                                                                                                                                                                                                                                                                                                                                                                        |
+| `file` multipart part         | Yes      | Exactly one supported file.                                                                                                                                                                                                                                                                                                                                                                                          |
+| `X-Folder-Name`               | No       | Existing folder name in this project. Omit for an unclassified file. Lookup is case-insensitive and exact; a missing folder returns 404 and is never created automatically. Trimmed name must have 1–120 characters and cannot be `.` or `..`, contain slashes or control characters. Percent-encode Unicode names with `encodeURIComponent` before sending the header. The former `X-Folder-Id` header returns 400. |
+| `X-Content-SHA256`            | No       | Exactly 64 lowercase hex characters. A mismatch with the uploaded bytes returns 400.                                                                                                                                                                                                                                                                                                                                 |
 
 ```bash
 curl -i -X POST "$FILE_STORAGE_API_BASE_URL/projects/$FILE_STORAGE_PROJECT_ID/files" \
@@ -40,6 +48,13 @@ curl -i -X POST "$FILE_STORAGE_API_BASE_URL/projects/$FILE_STORAGE_PROJECT_ID/fi
 
 HTTP 201 returns a JSON envelope with `success: true` and `data.id`, `data.projectId`, `data.originalName`, `data.contentType`, `data.sizeBytes`, `data.sha256`, `data.status`, and `data.createdAt`. Treat the upload as complete only when `data.status` is `ready`; the server validates the file and scans for malware before that response. Store `data.id` for future downloads.
 
+The response also has `data.folderId`: the matching folder UUID when `X-Folder-Name` was sent, otherwise `null`. To select an existing `images` folder and validate the file digest, add these headers to the upload request:
+
+```bash
+-H "X-Folder-Name: images" \
+-H "X-Content-SHA256: $FILE_SHA256"
+```
+
 ## Download
 
 ```bash
@@ -48,10 +63,10 @@ curl -fL "$FILE_STORAGE_API_BASE_URL/projects/$FILE_STORAGE_PROJECT_ID/files/$FI
   --output example.pdf
 ```
 
-Use `HEAD` on the same URL to read `Content-Type`, `Content-Disposition`, `Content-Length`, `ETag`, and `Accept-Ranges`. For partial reads, send `Range: bytes=0-1023`; a valid range returns HTTP 206 and `Content-Range`. A full download returns HTTP 200. Stream the binary response to the destination; do not parse it as JSON or buffer large files entirely in memory.
+Use `HEAD` on the same URL to read `Content-Type`, `Content-Disposition`, `Content-Length`, `ETag`, and `Accept-Ranges`. Both HEAD and GET accept optional `Range` and `If-Range` headers. `Range` supports one interval in the forms `bytes=0-1023`, `bytes=1024-`, or `bytes=-1024`; multiple intervals are not supported. Send `If-Range` with the quoted `ETag` from a prior HEAD/GET. If it does not match, the server ignores `Range` and returns the full file (200). A valid range returns 206 with `Content-Range`; an invalid or unsatisfiable range returns 416 with `Content-Range: bytes */<size>`. HEAD has the same status and headers but no body. Stream GET's binary response to the destination; do not parse it as JSON or buffer large files entirely in memory.
 
 ## Errors and completion
 
-JSON errors use HTTP status plus `success: false` and `error.code`, `error.message`, and `error.details`. Treat 401 as a missing/invalid key, 403 as a project or scope mismatch, 404 as a missing/not-ready file, 413 as a file or quota limit, 416 as an invalid range, 429 as a capacity/rate limit, 503 as temporary unavailability, and 507 as low disk space. Retry safe reads with bounded backoff when appropriate. Do not blindly retry an upload after an ambiguous network failure, since the first upload may have completed.
+JSON errors use HTTP status plus `success: false` and `error.code`, `error.message`, and `error.details`. Treat 400 as malformed input (including invalid folder name, checksum, MIME/signature, or multipart body), 401 as a missing/invalid key, 403 as a project or scope mismatch, 404 as a missing folder or missing/not-ready file, 413 as a file or quota limit, 422 as malware detection, 429 as a capacity/rate limit, 503 as temporary storage/scanner unavailability, and 507 as low disk space. An invalid range returns 416 with `Content-Range: bytes */<size>` and no JSON body for either HEAD or GET. Retry safe reads with bounded backoff when appropriate. Do not blindly retry an upload after an ambiguous network failure, since the first upload may have completed.
 
 The integration is complete when it loads configuration without exposing the key, uploads a supported file, stores its returned file ID, and downloads that same file with the required scopes.

@@ -17,6 +17,8 @@ const uploadedFileSchema = z.strictObject({
 const MAX_UPLOAD_BYTES = 512 * 1024 * 1024;
 const ALLOWED_TYPES = new Set(fileContentTypeSchema.options);
 
+export type UploadFolder = { id: string; name: string };
+
 export function validateLocalFile(file: File): string | null {
   if (!file.size) return "Tệp trống không được tải lên.";
   if (file.size > MAX_UPLOAD_BYTES) return "Tệp vượt quá 512 MiB.";
@@ -34,7 +36,7 @@ export function validateLocalFile(file: File): string | null {
 export async function uploadFile(
   projectId: string,
   file: File,
-  folderId: string | undefined,
+  folder: UploadFolder | undefined,
   signal: AbortSignal,
   onProgress: (loaded: number, total: number) => void,
   client: ApiClient = apiClient,
@@ -48,15 +50,16 @@ export async function uploadFile(
     body,
     uploadedFileSchema,
     {
-      headers:
-        folderId && folderId !== "root" ? { "X-Folder-Id": folderId } : {},
+      headers: folder
+        ? { "X-Folder-Name": encodeURIComponent(folder.name) }
+        : {},
       signal,
       onProgress,
     },
   );
   if (
     result.projectId !== projectId ||
-    result.folderId !== (folderId && folderId !== "root" ? folderId : null)
+    result.folderId !== (folder?.id ?? null)
   ) {
     throw new ApiError(502, "Máy chủ trả dữ liệu không hợp lệ.");
   }
