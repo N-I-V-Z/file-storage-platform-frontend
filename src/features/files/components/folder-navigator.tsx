@@ -2,6 +2,14 @@
 
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
+import {
+  Folder,
+  FolderOpen,
+  Folders,
+  Pencil,
+  Plus,
+  Trash2,
+} from "lucide-react";
 import { useState } from "react";
 import { useForm } from "react-hook-form";
 import { ApiError } from "@/src/lib/http/api-client";
@@ -111,55 +119,70 @@ export function FolderNavigator({
           className="text-action"
           onClick={() => start("create")}
         >
-          + Tạo folder
+          <Plus size={15} strokeWidth={1.5} aria-hidden="true" />
+          Tạo folder
         </button>
       </div>
       <nav aria-label="Lọc theo folder" className="folders-nav">
         <button
           type="button"
+          className="folder-select"
           aria-current={selectedId === undefined ? "page" : undefined}
           onClick={() => onSelect(undefined)}
         >
-          Tất cả
+          <Folders size={17} strokeWidth={1.5} aria-hidden="true" />
+          <span>Tất cả</span>
         </button>
-        <button
-          type="button"
-          aria-current={selectedId === "root" ? "page" : undefined}
-          onClick={() => onSelect("root")}
-        >
-          Chưa phân loại
-        </button>
-        {foldersQuery.data?.map((folder) => (
-          <span className="folder-entry" key={folder.id}>
+        <div className="folder-tree-children">
+          <div className="folder-entry">
             <button
               type="button"
-              aria-current={selectedId === folder.id ? "page" : undefined}
-              onClick={() => onSelect(folder.id)}
+              className="folder-select"
+              aria-current={selectedId === "root" ? "page" : undefined}
+              onClick={() => onSelect("root")}
             >
-              {folder.name}
+              <FolderOpen size={17} strokeWidth={1.5} aria-hidden="true" />
+              <span>Chưa phân loại</span>
             </button>
-            <button
-              type="button"
-              className="folder-action"
-              aria-label={`Đổi tên ${folder.name}`}
-              onClick={() => start("rename", folder.id, folder.name)}
-            >
-              Đổi tên
-            </button>
-            <button
-              type="button"
-              className="folder-action"
-              aria-label={`Xóa ${folder.name}`}
-              onClick={() => {
-                setMode(null);
-                setActionError("");
-                setConfirmId(folder.id);
-              }}
-            >
-              Xóa
-            </button>
-          </span>
-        ))}
+          </div>
+          {foldersQuery.data?.map((folder) => (
+            <div className="folder-entry" key={folder.id}>
+              <button
+                type="button"
+                className="folder-select"
+                aria-current={selectedId === folder.id ? "page" : undefined}
+                onClick={() => onSelect(folder.id)}
+              >
+                <Folder size={17} strokeWidth={1.5} aria-hidden="true" />
+                <span>{folder.name}</span>
+              </button>
+              <div className="folder-actions">
+                <button
+                  type="button"
+                  className="folder-action"
+                  aria-label={`Đổi tên ${folder.name}`}
+                  title={`Đổi tên ${folder.name}`}
+                  onClick={() => start("rename", folder.id, folder.name)}
+                >
+                  <Pencil size={15} strokeWidth={1.5} aria-hidden="true" />
+                </button>
+                <button
+                  type="button"
+                  className="folder-action"
+                  aria-label={`Xóa ${folder.name}`}
+                  title={`Xóa ${folder.name}`}
+                  onClick={() => {
+                    setMode(null);
+                    setActionError("");
+                    setConfirmId(folder.id);
+                  }}
+                >
+                  <Trash2 size={15} strokeWidth={1.5} aria-hidden="true" />
+                </button>
+              </div>
+            </div>
+          ))}
+        </div>
       </nav>
       {foldersQuery.isPending ? <p role="status">Đang tải folder...</p> : null}
       {foldersQuery.isError ? (

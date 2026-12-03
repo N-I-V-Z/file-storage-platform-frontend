@@ -1166,34 +1166,97 @@ button {
   margin: 0;
   font-size: 13px;
 }
+.folders-heading .text-action {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
 .folders-nav {
   display: flex;
-  flex-wrap: wrap;
-  gap: 7px;
-  margin-top: 12px;
+  flex-direction: column;
+  gap: 4px;
+  margin-top: 14px;
 }
-.folders-nav button {
-  min-height: 40px;
+.folders-nav .folder-select {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  min-width: 0;
+  min-height: 38px;
   padding: 0 10px;
-  border: 1px solid #cbd6e5;
-  border-radius: 7px;
-  background: white;
+  border: 1px solid transparent;
+  border-radius: 8px;
+  background: transparent;
   color: var(--ink);
   cursor: pointer;
-  font-size: 12px;
+  font-size: 13px;
+  text-align: left;
 }
-.folders-nav button[aria-current="page"] {
-  border-color: var(--blue);
+.folders-nav .folder-select span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.folders-nav .folder-select svg {
+  flex: none;
+  color: var(--muted);
+}
+.folders-nav .folder-select:hover,
+.folders-nav .folder-action:hover {
+  background: #e9eef6;
+}
+.folders-nav .folder-select[aria-current="page"] {
+  border-color: #c6d9f8;
   color: var(--blue);
   background: var(--surface-blue);
+  font-weight: 600;
+}
+.folders-nav .folder-select[aria-current="page"] svg {
+  color: var(--blue);
+}
+.folder-tree-children {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  margin-left: 18px;
+  padding-left: 13px;
+  border-left: 1px solid #cbd6e5;
 }
 .folder-entry {
-  display: inline-flex;
+  display: flex;
+  align-items: center;
+  min-width: 0;
+  gap: 4px;
+}
+.folder-entry .folder-select {
+  flex: 1;
+}
+.folder-actions {
+  display: flex;
+  flex: none;
   gap: 2px;
 }
 .folders-nav .folder-action {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 34px;
+  height: 34px;
+  padding: 0;
+  border: 0;
+  border-radius: 7px;
+  background: transparent;
   color: var(--muted);
-  font-size: 11px;
+  cursor: pointer;
+}
+.folders-nav .folder-action:hover {
+  color: var(--ink);
+}
+.folders-nav .folder-select:focus-visible,
+.folders-nav .folder-action:focus-visible {
+  outline: 2px solid var(--blue);
+  outline-offset: 2px;
 }
 .folder-form,
 .folder-confirm {
