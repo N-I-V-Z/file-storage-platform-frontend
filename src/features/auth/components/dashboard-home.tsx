@@ -42,8 +42,8 @@ export function DashboardHome() {
     );
 
   return (
-    <main className="dashboard-shell app-frame">
-      <div className="dashboard-content app-frame-content">
+    <main className="min-h-screen">
+      <div className="w-full">
         <ProjectWorkspace key={user.id} userId={user.id} />
       </div>
     </main>

@@ -138,7 +138,11 @@ export function ProjectWorkspace({ userId }: { userId: string }) {
   }
 
   return (
-    <section id="projects" className="workspace-layout" aria-label="Projects">
+    <section
+      id="projects"
+      className="grid grid-cols-[240px_minmax(0,1fr)] items-stretch max-[850px]:grid-cols-1"
+      aria-label="Projects"
+    >
       <AppSidebar current="workspace">
         <div className="rail-heading px-2 pt-2.5 pb-2">
           <h2>Projects</h2>
@@ -186,7 +190,7 @@ export function ProjectWorkspace({ userId }: { userId: string }) {
         <button
           ref={createTrigger}
           type="button"
-          className="button button-outline rail-create mx-2 mt-[9px] !w-[calc(100%-16px)] !justify-start"
+          className="button button-outline mx-2 mt-[9px] !min-h-[42px] !w-[calc(100%-16px)] !justify-start !gap-[7px] !px-2.5"
           disabled={keyIssuing}
           onClick={() => {
             setFormError("");
@@ -242,7 +246,7 @@ export function ProjectWorkspace({ userId }: { userId: string }) {
           </form>
         ) : null}
       </AppSidebar>
-      <div className="project-detail">
+      <div className="min-h-screen min-w-0 bg-slate-50 px-[clamp(20px,3.5vw,56px)] pb-20 max-[850px]:min-h-0">
         <AppTopbar section="Workspace" project={selected?.name} />
         <p className="sr-only" role="status">
           {selected
@@ -251,14 +255,16 @@ export function ProjectWorkspace({ userId }: { userId: string }) {
         </p>
         {selected ? (
           <>
-            <div className="detail-heading">
+            <div className="flex items-center justify-between gap-5 max-[620px]:flex-col max-[620px]:items-start max-[620px]:gap-2.5">
               <div>
                 <span className="eyebrow">PROJECT ĐANG CHỌN</span>
-                <h2>{selected.name}</h2>
+                <h2 className="mt-2 text-[clamp(28px,3vw,38px)] tracking-[-0.045em] [overflow-wrap:anywhere]">
+                  {selected.name}
+                </h2>
               </div>
               <button
                 type="button"
-                className="project-id project-id-copy"
+                className="inline-flex cursor-pointer items-center gap-[7px] rounded-[7px] border border-slate-200 bg-white px-2.5 py-2 font-mono text-[11px] text-slate-600 transition-colors hover:border-blue-600 hover:text-blue-600 [overflow-wrap:anywhere]"
                 onClick={() => void copyProjectId(selected.id)}
                 aria-label="Sao chép ID project"
                 title="Sao chép ID project"
@@ -273,7 +279,7 @@ export function ProjectWorkspace({ userId }: { userId: string }) {
               projectId={selected.id}
             />
             <div
-              className="project-tabs"
+              className="mt-[25px] flex w-fit max-w-full gap-[5px] overflow-x-auto rounded-[10px] bg-[#eaf0f8] p-[5px] [scrollbar-width:thin]"
               role="tablist"
               aria-label={`Quản lý ${selected.name}`}
             >
@@ -285,6 +291,7 @@ export function ProjectWorkspace({ userId }: { userId: string }) {
                   }}
                   id={`project-tab-${tab.id}`}
                   type="button"
+                  className="relative isolate min-h-[38px] shrink-0 rounded-[7px] px-[15px] text-[13px] font-bold whitespace-nowrap text-slate-600 transition-colors hover:bg-blue-50 hover:text-blue-700 aria-selected:text-blue-700 disabled:cursor-not-allowed disabled:opacity-50"
                   role="tab"
                   aria-selected={activeTab === tab.id}
                   aria-controls="project-tab-panel"
@@ -295,7 +302,7 @@ export function ProjectWorkspace({ userId }: { userId: string }) {
                 >
                   {activeTab === tab.id && (
                     <motion.span
-                      className="project-tab-indicator"
+                      className="absolute inset-0 -z-10 rounded-[7px] bg-white shadow-[0_1px_3px_rgba(15,23,42,0.1)]"
                       layoutId="active-project-tab"
                       transition={
                         reduceMotion
@@ -304,7 +311,7 @@ export function ProjectWorkspace({ userId }: { userId: string }) {
                       }
                     />
                   )}
-                  <span className="project-tab-label">{tab.label}</span>
+                  <span className="relative z-[1]">{tab.label}</span>
                 </button>
               ))}
             </div>
@@ -312,7 +319,7 @@ export function ProjectWorkspace({ userId }: { userId: string }) {
               id="project-tab-panel"
               role="tabpanel"
               aria-labelledby={`project-tab-${activeTab}`}
-              className="project-tab-panel"
+              className="min-w-0 pt-5 [&>section]:mt-0 [&>section]:rounded-[10px] [&>section]:border [&>section]:border-slate-200 [&>section]:bg-white [&>section]:p-[clamp(18px,2.5vw,26px)] [&>section]:shadow-[0_1px_3px_rgba(15,23,42,0.04)]"
               tabIndex={0}
             >
               {activeTab === "files" && (
@@ -353,7 +360,7 @@ export function ProjectWorkspace({ userId }: { userId: string }) {
             </div>
           </>
         ) : (
-          <div className="project-empty">
+          <div className="flex min-h-[320px] flex-col items-center justify-center gap-2.5 text-center [&_h2]:mt-[9px] [&_h2]:text-[23px] [&_h2]:tracking-[-0.035em] [&_p]:m-0 [&_p]:max-w-[340px] [&_p]:text-sm [&_p]:leading-[1.6] [&_p]:text-slate-600">
             <FolderOpen
               className="coming-icon"
               size={38}

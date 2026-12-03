@@ -393,13 +393,17 @@ export function AdminDashboard() {
     );
 
   return (
-    <main className="dashboard-shell admin-app-shell">
+    <main className="grid min-h-screen grid-cols-[240px_minmax(0,1fr)] max-[850px]:grid-cols-1">
       <AppSidebar current="admin" />
-      <div className="dashboard-content admin-content admin-main">
+      <div className="min-w-0 px-[clamp(20px,3.5vw,56px)] pb-20">
         <AppTopbar section="Quản trị hệ thống" />
-        <span className="eyebrow">QUẢN TRỊ / BÁO CÁO</span>
-        <h1>Tổng quan hệ thống.</h1>
-        <p>Báo cáo chỉ đọc về dung lượng, project và hoạt động.</p>
+        <span className="eyebrow mt-8 block">QUẢN TRỊ / BÁO CÁO</span>
+        <h1 className="mt-[18px] mb-2.5 text-[clamp(34px,3.8vw,52px)] tracking-[-0.065em]">
+          Tổng quan hệ thống.
+        </h1>
+        <p className="leading-[1.6] text-slate-600">
+          Báo cáo chỉ đọc về dung lượng, project và hoạt động.
+        </p>
         <AdminReports userId={user.id} />
       </div>
     </main>
