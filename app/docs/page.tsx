@@ -177,13 +177,10 @@ export FILE_STORAGE_FILE_ID="<file-uuid>"`}
         <span className="eyebrow">AI CODING / TÀI LIỆU MÁY ĐỌC</span>
         <h2>Đưa contract tích hợp vào AI coding</h2>
         <p>
-          Tải file skill tiếng Anh và nạp vào công cụ AI coding bạn dùng. File
-          chỉ mô tả các endpoint API key ở trên, không chứa key thật. Khi chạy,
-          cung cấp <code>FILE_STORAGE_API_BASE_URL</code>,{" "}
+          File chỉ mô tả các endpoint API key ở trên, không chứa key thật. Khi
+          chạy, cung cấp <code>FILE_STORAGE_API_BASE_URL</code>,{" "}
           <code>FILE_STORAGE_PROJECT_ID</code> và{" "}
           <code>FILE_STORAGE_API_KEY</code> qua môi trường an toàn của công cụ.
-          Nếu công cụ yêu cầu tên chuẩn, đổi tên file tải về thành{" "}
-          <code>SKILL.md</code> khi đưa vào thư mục skill của công cụ đó.
         </p>
         <a
           className="button button-primary"
