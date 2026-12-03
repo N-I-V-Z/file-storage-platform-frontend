@@ -17,6 +17,7 @@ import { FilePreview } from "./file-preview";
 import { canPreview, saveDownload } from "../api/download.api";
 import type { StoredFile } from "../schemas/files.schemas";
 import { SharePanel } from "@/src/features/share-links/components/share-panel";
+import { fileStyles } from "./file-styles";
 import {
   explorerFiltersSchema,
   fileListParamsSchema,
@@ -142,13 +143,17 @@ export function FileExplorer({
   }
 
   return (
-    <section className="files-section" aria-labelledby="files-heading">
-      <div className="files-heading">
+    <section className={fileStyles.section} aria-labelledby="files-heading">
+      <div className={fileStyles.heading}>
         <div>
           <span className="eyebrow">THƯ VIỆN PROJECT</span>
-          <h3 id="files-heading">Tệp của bạn</h3>
+          <h3 id="files-heading" className={fileStyles.title}>
+            Tệp của bạn
+          </h3>
         </div>
-        {page ? <span className="files-count">{page.total} tệp</span> : null}
+        {page ? (
+          <span className={fileStyles.count}>{page.total} tệp</span>
+        ) : null}
       </div>
 
       <FolderNavigator
@@ -169,14 +174,17 @@ export function FileExplorer({
       />
 
       <form
-        className="files-filters"
+        className="mt-[22px] grid grid-cols-1 items-end gap-2.5 rounded-[9px] border border-slate-200 bg-slate-50 p-4 min-[521px]:grid-cols-2 min-[981px]:grid-cols-[minmax(180px,1fr)_minmax(130px,170px)_minmax(130px,170px)_auto] max-[620px]:p-[14px]"
         noValidate
         onSubmit={handleSubmit(applyFilters)}
       >
-        <div className="files-filter-field files-search">
-          <label htmlFor="file-search">Tìm tệp</label>
+        <div className="grid min-w-0 gap-[7px]">
+          <label htmlFor="file-search" className="text-xs font-bold">
+            Tìm tệp
+          </label>
           <input
             id="file-search"
+            className="h-[42px] w-full rounded-lg border border-slate-300 bg-white px-[11px] text-[13px] text-slate-900 aria-invalid:border-red-600"
             type="search"
             placeholder="Tên tệp"
             aria-invalid={Boolean(errors.search)}
@@ -189,9 +197,15 @@ export function FileExplorer({
             </p>
           ) : null}
         </div>
-        <div className="files-filter-field">
-          <label htmlFor="file-type">Loại tệp</label>
-          <select id="file-type" {...register("contentType")}>
+        <div className="grid min-w-0 gap-[7px]">
+          <label htmlFor="file-type" className="text-xs font-bold">
+            Loại tệp
+          </label>
+          <select
+            id="file-type"
+            className="h-[42px] w-full rounded-lg border border-slate-300 bg-white px-[11px] text-[13px] text-slate-900"
+            {...register("contentType")}
+          >
             {CONTENT_TYPES.map(([value, label]) => (
               <option key={value} value={value}>
                 {label}
@@ -199,9 +213,15 @@ export function FileExplorer({
             ))}
           </select>
         </div>
-        <div className="files-filter-field">
-          <label htmlFor="file-sort">Sắp xếp</label>
-          <select id="file-sort" {...register("sort")}>
+        <div className="grid min-w-0 gap-[7px]">
+          <label htmlFor="file-sort" className="text-xs font-bold">
+            Sắp xếp
+          </label>
+          <select
+            id="file-sort"
+            className="h-[42px] w-full rounded-lg border border-slate-300 bg-white px-[11px] text-[13px] text-slate-900"
+            {...register("sort")}
+          >
             {SORT_OPTIONS.map(([value, label]) => (
               <option key={value} value={value}>
                 {label}
@@ -209,19 +229,22 @@ export function FileExplorer({
             ))}
           </select>
         </div>
-        <button type="submit" className="button button-outline files-apply">
+        <button
+          type="submit"
+          className="button button-outline !min-h-[42px] !px-[14px]"
+        >
           Áp dụng
         </button>
       </form>
 
-      <div className="files-results" aria-busy={filesQuery.isPending}>
+      <div className={fileStyles.results} aria-busy={filesQuery.isPending}>
         {filesQuery.isPending ? (
-          <p className="files-message" role="status">
+          <p className={fileStyles.message} role="status">
             Đang tải tệp...
           </p>
         ) : null}
         {filesQuery.isError ? (
-          <div className="files-message">
+          <div className={fileStyles.message}>
             <p role="alert">Không thể tải tệp.</p>
             <button
               type="button"
@@ -234,9 +257,9 @@ export function FileExplorer({
         ) : null}
         {page && page.items.length === 0 ? (
           params.search || params.contentType ? (
-            <p className="files-message">Không tìm thấy tệp phù hợp.</p>
+            <p className={fileStyles.message}>Không tìm thấy tệp phù hợp.</p>
           ) : (
-            <div className="files-empty-state">
+            <div className="grid justify-items-center px-5 py-[42px] text-center [&_svg]:h-24 [&_svg]:w-[120px] [&_h4]:mt-2 [&_h4]:mb-0.5 [&_h4]:text-[17px] [&_p]:mb-[17px] [&_p]:max-w-[310px] [&_p]:text-[13px] [&_p]:leading-[1.6] [&_p]:text-slate-600">
               <svg viewBox="0 0 120 96" fill="none" aria-hidden="true">
                 <rect
                   x="18"
@@ -279,20 +302,20 @@ export function FileExplorer({
           )
         ) : null}
         {page && page.items.length > 0 ? (
-          <ul className="files-list">
+          <ul className={fileStyles.list}>
             {page.items.map((file) => (
-              <li key={file.id} className="files-item">
-                <span className="files-icon" aria-hidden="true">
+              <li key={file.id} className={fileStyles.item}>
+                <span className={fileStyles.icon} aria-hidden="true">
                   <StorageIcon kind="file" />
                 </span>
-                <div className="files-item-name">
+                <div className={fileStyles.name}>
                   <strong>{file.originalName}</strong>
                   <span>{file.contentType}</span>
                 </div>
-                <span className="files-item-size">
+                <span className={fileStyles.size}>
                   {formatBytes(BigInt(file.sizeBytes))}
                 </span>
-                <div className="files-item-actions">
+                <div className={fileStyles.actions}>
                   {canPreview(file) ? (
                     <button
                       type="button"
@@ -304,7 +327,7 @@ export function FileExplorer({
                     </button>
                   ) : null}
                   {file.contentType === "video/mp4" && !canPreview(file) ? (
-                    <span className="files-preview-note">
+                    <span className="text-[11px] text-slate-600">
                       Xem trước tối đa 64 MiB
                     </span>
                   ) : null}
@@ -345,7 +368,7 @@ export function FileExplorer({
                   </button>
                 </div>
                 {confirmTrashId === file.id ? (
-                  <div className="files-inline-confirm">
+                  <div className={fileStyles.confirm}>
                     <p>
                       Chuyển {file.originalName} vào thùng rác? Tệp vẫn tính vào
                       dung lượng và sẽ bị xóa vĩnh viễn sau 30 ngày.
@@ -406,7 +429,7 @@ export function FileExplorer({
       ) : null}
 
       {page && page.total > params.pageSize ? (
-        <div className="files-pagination" aria-label="Phân trang tệp">
+        <div className={fileStyles.pagination} aria-label="Phân trang tệp">
           <span>
             Trang {params.page} / {totalPages}
           </span>

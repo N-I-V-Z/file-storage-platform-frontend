@@ -8,6 +8,7 @@ import { ApiError } from "@/src/lib/http/api-client";
 import { StorageIcon } from "@/src/components/ui/storage-icon";
 import { listTrash, purgeTrash, restoreTrash } from "../api/trash.api";
 import { trashKeys } from "../api/trash.keys";
+import { fileStyles } from "./file-styles";
 
 export function TrashPanel({
   userId,
@@ -89,30 +90,32 @@ export function TrashPanel({
 
   return (
     <section
-      className="files-section trash-section"
+      className="mt-8 border-t border-slate-200 pt-8"
       aria-labelledby="trash-heading"
     >
-      <div className="files-heading">
+      <div className={fileStyles.heading}>
         <div>
           <span className="eyebrow">LƯU GIỮ 30 NGÀY</span>
-          <h3 id="trash-heading">Thùng rác</h3>
+          <h3 id="trash-heading" className={fileStyles.title}>
+            Thùng rác
+          </h3>
         </div>
         {trashQuery.data ? (
-          <span className="files-count">{trashQuery.data.total} tệp</span>
+          <span className={fileStyles.count}>{trashQuery.data.total} tệp</span>
         ) : null}
       </div>
-      <p className="trash-intro">
+      <p className="mt-2 text-xs text-slate-600">
         Tệp trong thùng rác vẫn tính vào dung lượng project cho đến khi bị xóa
         vĩnh viễn.
       </p>
-      <div className="files-results" aria-busy={trashQuery.isPending}>
+      <div className={fileStyles.results} aria-busy={trashQuery.isPending}>
         {trashQuery.isPending ? (
-          <p className="files-message" role="status">
+          <p className={fileStyles.message} role="status">
             Đang tải thùng rác...
           </p>
         ) : null}
         {trashQuery.isError ? (
-          <div className="files-message">
+          <div className={fileStyles.message}>
             <p role="alert">Không thể tải thùng rác.</p>
             <button
               type="button"
@@ -124,16 +127,16 @@ export function TrashPanel({
           </div>
         ) : null}
         {trashQuery.data?.items.length === 0 ? (
-          <p className="files-message">Thùng rác trống</p>
+          <p className={fileStyles.message}>Thùng rác trống</p>
         ) : null}
         {trashQuery.data?.items.length ? (
-          <ul className="files-list">
+          <ul className={fileStyles.list}>
             {trashQuery.data.items.map((file) => (
-              <li key={file.id} className="files-item">
-                <span className="files-icon" aria-hidden="true">
+              <li key={file.id} className={fileStyles.item}>
+                <span className={fileStyles.icon} aria-hidden="true">
                   <StorageIcon kind="file" />
                 </span>
-                <div className="files-item-name">
+                <div className={fileStyles.name}>
                   <strong>{file.originalName}</strong>
                   <span>
                     {file.contentType} · Xóa sau{" "}
@@ -142,10 +145,10 @@ export function TrashPanel({
                     }).format(new Date(file.purgeAfter))}
                   </span>
                 </div>
-                <span className="files-item-size">
+                <span className={fileStyles.size}>
                   {formatBytes(BigInt(file.sizeBytes))}
                 </span>
-                <div className="files-item-actions">
+                <div className={fileStyles.actions}>
                   <button
                     type="button"
                     className="text-action"
@@ -170,7 +173,7 @@ export function TrashPanel({
                   </button>
                 </div>
                 {confirmId === file.id ? (
-                  <div className="files-inline-confirm">
+                  <div className={fileStyles.confirm}>
                     <p>
                       Xóa vĩnh viễn {file.originalName}? Bạn sẽ không thể khôi
                       phục tệp này.
@@ -207,7 +210,10 @@ export function TrashPanel({
         </p>
       ) : null}
       {trashQuery.data && trashQuery.data.total > params.pageSize ? (
-        <div className="files-pagination" aria-label="Phân trang thùng rác">
+        <div
+          className={fileStyles.pagination}
+          aria-label="Phân trang thùng rác"
+        >
           <span>
             Trang {page} / {Math.ceil(trashQuery.data.total / params.pageSize)}
           </span>
