@@ -51,12 +51,35 @@ function setup(onSelect = vi.fn()) {
 
 describe("FolderNavigator", () => {
   beforeEach(() => {
+    HTMLDialogElement.prototype.showModal = function () {
+      this.setAttribute("open", "");
+    };
+    HTMLDialogElement.prototype.close = function () {
+      this.removeAttribute("open");
+      this.dispatchEvent(new Event("close"));
+    };
     vi.mocked(listFolders).mockReset().mockResolvedValue([folder]);
     vi.mocked(createFolder).mockReset().mockResolvedValue(folder);
     vi.mocked(renameFolder).mockReset().mockResolvedValue(folder);
     vi.mocked(deleteFolder).mockReset().mockResolvedValue();
   });
   afterEach(cleanup);
+
+  it("keeps special locations visible while the folder group is collapsed", async () => {
+    setup();
+    const group = await screen.findByRole("button", { name: /Thư mục/ });
+    expect(group).toHaveAttribute("aria-expanded", "true");
+    expect(await screen.findByRole("button", { name: "Media" })).toBeVisible();
+    fireEvent.click(group);
+    expect(group).toHaveAttribute("aria-expanded", "false");
+    expect(
+      screen.queryByRole("button", { name: "Media" }),
+    ).not.toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Tất cả" })).toBeVisible();
+    expect(
+      screen.getByRole("button", { name: "Chưa phân loại" }),
+    ).toBeVisible();
+  });
 
   it("selects root or a folder and validates a new name", async () => {
     const onSelect = setup();
@@ -65,6 +88,9 @@ describe("FolderNavigator", () => {
     fireEvent.click(await screen.findByRole("button", { name: "Media" }));
     expect(onSelect).toHaveBeenCalledWith(folder.id);
     fireEvent.click(screen.getByRole("button", { name: /Tạo folder/ }));
+    expect(
+      screen.getByRole("dialog", { name: "Tạo folder mới" }),
+    ).toBeVisible();
     fireEvent.change(screen.getByLabelText("Tên folder mới"), {
       target: { value: "../bad" },
     });
@@ -87,6 +113,7 @@ describe("FolderNavigator", () => {
     fireEvent.click(
       await screen.findByRole("button", { name: "Đổi tên Media" }),
     );
+    expect(screen.getByLabelText("Tên folder").closest("nav")).not.toBeNull();
     fireEvent.change(screen.getByLabelText("Tên folder"), {
       target: { value: "Assets" },
     });
@@ -98,10 +125,25 @@ describe("FolderNavigator", () => {
     );
     fireEvent.click(screen.getByRole("button", { name: "Xóa Media" }));
     expect(deleteFolder).not.toHaveBeenCalled();
+    expect(screen.getByRole("dialog", { name: "Xóa thư mục?" })).toBeVisible();
     fireEvent.click(screen.getByRole("button", { name: "Xác nhận xóa" }));
     await waitFor(() =>
       expect(deleteFolder).toHaveBeenCalledWith(projectId, folder.id),
     );
+  });
+
+  it("closes the delete dialog without deleting and restores focus", async () => {
+    setup();
+    const deleteButton = await screen.findByRole("button", {
+      name: "Xóa Media",
+    });
+    fireEvent.click(deleteButton);
+    fireEvent.click(screen.getByRole("button", { name: "Hủy xóa" }));
+    await waitFor(() =>
+      expect(screen.queryByRole("dialog", { name: "Xóa thư mục?" })).toBeNull(),
+    );
+    expect(deleteFolder).not.toHaveBeenCalled();
+    expect(deleteButton).toHaveFocus();
   });
 
   it("explains nonempty-folder deletion conflicts and keeps retry available", async () => {

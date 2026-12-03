@@ -22,6 +22,8 @@ describe("dashboard shell", () => {
     vi.mocked(useAuth).mockReturnValue({
       user: null,
       pending: true,
+      connectionError: false,
+      retrySession: vi.fn(),
       logout: vi.fn(),
       login: vi.fn(),
     });
@@ -34,6 +36,8 @@ describe("dashboard shell", () => {
     vi.mocked(useAuth).mockReturnValue({
       user: null,
       pending: false,
+      connectionError: false,
+      retrySession: vi.fn(),
       logout: vi.fn(),
       login: vi.fn(),
     });
@@ -42,43 +46,50 @@ describe("dashboard shell", () => {
     expect(screen.queryByText("Project workspace")).not.toBeInTheDocument();
   });
 
-  it("provides project and account navigation for a signed-in user", () => {
+  it("renders the workspace for a signed-in user", () => {
     vi.mocked(useAuth).mockReturnValue({
       user: { id: "user-a", email: "a@example.com", role: "USER" },
       pending: false,
+      connectionError: false,
+      retrySession: vi.fn(),
       logout: vi.fn(),
       login: vi.fn(),
     });
     render(<DashboardHome />);
-    expect(screen.getByRole("link", { name: "Projects" })).toHaveAttribute(
-      "href",
-      "#projects",
-    );
-    expect(screen.getByRole("link", { name: "Tài khoản" })).toHaveAttribute(
-      "href",
-      "#account",
-    );
-    expect(
-      screen.getByRole("heading", { name: "Tài khoản" }),
-    ).toBeInTheDocument();
-    expect(screen.getByText("a@example.com")).toBeInTheDocument();
-    expect(
-      screen.queryByRole("link", { name: "Quản trị" }),
-    ).not.toBeInTheDocument();
+    expect(screen.getByText("Project workspace")).toBeInTheDocument();
   });
 
-  it("links administrators to read-only reports", () => {
+  it("keeps workspace available to administrators", () => {
     vi.mocked(useAuth).mockReturnValue({
       user: { id: "admin-a", email: "admin@example.com", role: "ADMIN" },
       pending: false,
+      connectionError: false,
+      retrySession: vi.fn(),
       logout: vi.fn(),
       login: vi.fn(),
     });
     render(<DashboardHome />);
-    expect(screen.getByRole("link", { name: "Quản trị" })).toHaveAttribute(
+    expect(screen.getByText("Project workspace")).toBeInTheDocument();
+  });
+
+  it("offers retry without redirecting when the server is temporarily unavailable", () => {
+    const retrySession = vi.fn();
+    vi.mocked(useAuth).mockReturnValue({
+      user: null,
+      pending: false,
+      connectionError: true,
+      retrySession,
+      logout: vi.fn(),
+      login: vi.fn(),
+    });
+    render(<DashboardHome />);
+    expect(replace).not.toHaveBeenCalledWith("/login");
+    expect(screen.getByRole("link", { name: "Đăng nhập" })).toHaveAttribute(
       "href",
-      "/admin",
+      "/login",
     );
+    fireEvent.click(screen.getByRole("button", { name: "Thử kết nối lại" }));
+    expect(retrySession).toHaveBeenCalledOnce();
   });
 
   it("shows route loading and a recoverable error without raw details", () => {

@@ -1,7 +1,14 @@
+import { uiStyles } from "@/src/components/ui/tailwind-styles";
 import Link from "next/link";
 import type { Metadata } from "next";
 import { PublicHeader } from "@/src/features/auth/components/public-header";
-import { PublicHeroActions } from "@/src/features/auth/components/public-hero-actions";
+import {
+  DeveloperTerminal,
+  HeroCopy,
+  HeroVisual,
+  SpotlightCard,
+} from "@/src/features/landing/components/landing-effects";
+import { readEnvironment } from "@/src/lib/env";
 
 const homeTitle = "Lưu trữ tệp và kiểm soát truy cập | File Storage Platform";
 const homeDescription =
@@ -36,132 +43,84 @@ export const metadata: Metadata = {
 };
 
 export default function Home() {
+  const apiBaseUrl = readEnvironment(process.env).publicApiBaseUrl;
   return (
-    <main className="site-shell">
+    <main className={uiStyles.siteShell}>
       <PublicHeader />
-      <section className="hero" aria-labelledby="hero-title">
-        <div className="hero-copy">
-          <span className="eyebrow">
-            <span className="status-dot" /> KHÔNG GIAN LƯU TRỮ CHO NHÀ PHÁT
-            TRIỂN
-          </span>
-          <h1 id="hero-title">
-            Tệp của bạn.
-            <br />
-            <span>Quyền của bạn.</span>
-          </h1>
-          <p>
-            Tổ chức tệp theo project, kiểm soát khóa truy cập và theo dõi dung
-            lượng trong một workspace rõ ràng.
-          </p>
-          <PublicHeroActions />
-        </div>
-        <div className="hero-diagram" aria-hidden="true">
-          <div className="diagram-top">
-            <span>PROJECT / FILE INDEX</span>
-            <span>PRIVATE</span>
-          </div>
-          <div className="diagram-line">
-            <span className="folder-icon">
-              <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
-                <path
-                  d="M3 6.5h6l2 2h10v9.5a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V6.5Z"
-                  stroke="currentColor"
-                  strokeWidth="1.6"
-                  strokeLinejoin="round"
-                />
-              </svg>
-            </span>
-            <span>workspace</span>
-            <span>01</span>
-          </div>
-          <div className="diagram-line nested">
-            <span>╰─</span>
-            <span>documents</span>
-            <span>12 tệp</span>
-          </div>
-          <div className="diagram-line nested">
-            <span>╰─</span>
-            <span>media</span>
-            <span>08 tệp</span>
-          </div>
-          <div className="diagram-card">
-            <span>QUYỀN TRUY CẬP THEO PROJECT</span>
-            <strong>
-              Quyền truy cập
-              <br />
-              thuộc về bạn.
-            </strong>
-            <span className="diagram-arrow">↗</span>
-          </div>
-        </div>
+      <section
+        className="mx-auto grid w-[min(calc(100%-64px),1220px)] flex-1 grid-cols-1 items-center gap-[35px] py-[45px_88px] min-[851px]:grid-cols-[1.04fr_0.96fr] min-[851px]:gap-[clamp(32px,5vw,72px)] min-[851px]:py-[64px_88px]"
+        aria-labelledby="hero-title"
+      >
+        <HeroCopy />
+        <HeroVisual />
       </section>
-      <section className="landing-section" aria-labelledby="landing-flow-title">
-        <div className="section-heading">
-          <span className="eyebrow">BẮT ĐẦU TRONG BA BƯỚC</span>
-          <h2 id="landing-flow-title">Một nơi rõ ràng cho từng tệp.</h2>
-          <p>
+      <section
+        className="mx-auto w-[min(calc(100%-36px),1220px)] border-t border-slate-200 py-[48px_60px] min-[621px]:w-[min(calc(100%-64px),1220px)] min-[621px]:py-[76px_88px]"
+        aria-labelledby="landing-flow-title"
+      >
+        <div className="max-w-[650px]">
+          <span className={uiStyles.eyebrow}>BẮT ĐẦU TRONG BA BƯỚC</span>
+          <h2
+            id="landing-flow-title"
+            className="my-[15px] text-[clamp(30px,3.4vw,46px)] leading-[1.15] tracking-[-0.055em]"
+          >
+            Một nơi rõ ràng cho từng tệp.
+          </h2>
+          <p className="leading-[1.7] text-slate-600">
             Từ project đầu tiên đến lúc tích hợp ứng dụng, bạn luôn biết tệp
             đang ở đâu và ai được truy cập.
           </p>
         </div>
-        <div className="landing-steps">
-          <article>
+        <div className="mt-[38px] grid gap-4 min-[851px]:grid-cols-3 [&_h3]:mt-[22px] [&_h3]:mb-[11px] [&_h3]:text-[21px] [&_h3]:tracking-[-0.04em] min-[851px]:[&_h3]:mt-[35px] [&_p]:m-0 [&_p]:text-sm [&_p]:leading-[1.65] [&_p]:text-slate-600 [&_span]:font-mono [&_span]:text-[11px] [&_span]:font-semibold [&_span]:tracking-[0.07em] [&_span]:text-blue-600">
+          <SpotlightCard>
             <span>01 / PROJECT</span>
             <h3>Tạo không gian riêng</h3>
             <p>
               Nhóm tệp theo project và theo dõi dung lượng sử dụng trong cùng
               một workspace.
             </p>
-          </article>
-          <article>
+          </SpotlightCard>
+          <SpotlightCard>
             <span>02 / FILES</span>
             <h3>Tải lên và sắp xếp</h3>
             <p>
               Đưa tệp vào thư mục, tìm kiếm, xem trước và khôi phục từ thùng rác
               khi cần.
             </p>
-          </article>
-          <article>
+          </SpotlightCard>
+          <SpotlightCard>
             <span>03 / ACCESS</span>
             <h3>Cấp quyền có chủ đích</h3>
             <p>
               Tạo API key theo phạm vi truy cập để ứng dụng tải lên hoặc đọc tệp
               của project.
             </p>
-          </article>
+          </SpotlightCard>
         </div>
       </section>
       <section
-        className="landing-integration"
+        className="mx-auto grid w-[min(calc(100%-36px),1220px)] grid-cols-1 items-center gap-[clamp(30px,6vw,90px)] border-t border-slate-200 py-[60px_75px] min-[621px]:w-[min(calc(100%-64px),1220px)] min-[621px]:py-[80px_110px] min-[851px]:grid-cols-2"
         aria-labelledby="integration-title"
       >
-        <div>
-          <span className="eyebrow">DÀNH CHO NHÀ PHÁT TRIỂN</span>
-          <h2 id="integration-title">
+        <div className="max-w-[520px]">
+          <span className={uiStyles.eyebrow}>DÀNH CHO NHÀ PHÁT TRIỂN</span>
+          <h2
+            id="integration-title"
+            className="my-[15px] text-[clamp(30px,3.4vw,46px)] leading-[1.15] tracking-[-0.055em]"
+          >
             Đi từ giao diện đến API khi bạn sẵn sàng.
           </h2>
-          <p>
+          <p className="leading-[1.7] text-slate-600">
             Tệp được giữ riêng tư; API key giới hạn theo project và quyền. Xem
             hướng dẫn để bắt đầu bằng giao diện hoặc tích hợp luồng upload.
           </p>
-          <Link className="button button-primary" href="/docs">
+          <Link className={`${uiStyles.buttonPrimary} mt-5`} href="/docs">
             Đọc hướng dẫn <span aria-hidden="true">↗</span>
           </Link>
         </div>
-        <div className="integration-card" aria-label="Ví dụ tích hợp">
-          <div>
-            <span>UPLOAD / API</span>
-            <span>PRIVATE</span>
-          </div>
-          <code>Authorization: ApiKey &lt;your-key&gt;</code>
-          <code>POST /api/v1/projects/:id/files</code>
-          <p>
-            Tải lên theo luồng. Không đưa khóa vào URL hoặc mã client công khai.
-          </p>
-        </div>
+        <DeveloperTerminal baseUrl={apiBaseUrl} />
       </section>
-      <footer className="site-footer">
+      <footer className="mx-auto flex w-[min(calc(100%-64px),1220px)] justify-between gap-5 border-t border-slate-200 py-6 font-mono text-[10px] font-semibold tracking-[0.06em] text-slate-600 max-[520px]:flex-col">
         <span>FILE STORAGE PLATFORM</span>
         <span>Lưu trữ có cấu trúc. Truy cập có kiểm soát.</span>
       </footer>

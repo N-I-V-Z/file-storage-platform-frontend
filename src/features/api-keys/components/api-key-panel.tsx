@@ -1,9 +1,12 @@
 "use client";
 
+import { uiStyles } from "@/src/components/ui/tailwind-styles";
+
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { useEffect, useRef, useState } from "react";
 import { useForm } from "react-hook-form";
+import { Check, Copy } from "lucide-react";
 import { ApiError } from "@/src/lib/http/api-client";
 import { issueApiKey, revokeApiKey } from "../api/api-keys.api";
 import { apiKeyKeys } from "../api/api-keys.keys";
@@ -62,6 +65,7 @@ export function ApiKeyPanel({
   const [issued, setIssued] = useState<IssuedApiKey | null>(null);
   const [formError, setFormError] = useState("");
   const [copyStatus, setCopyStatus] = useState("");
+  const [copiedKeyId, setCopiedKeyId] = useState<string | null>(null);
   const [confirmId, setConfirmId] = useState<string | null>(null);
   const [revokeError, setRevokeError] = useState("");
   const [successMessage, setSuccessMessage] = useState("");
@@ -69,6 +73,16 @@ export function ApiKeyPanel({
   const copyButton = useRef<HTMLButtonElement>(null);
   const successNotice = useRef<HTMLParagraphElement>(null);
   const returnFocusId = useRef<string | null>(null);
+
+  async function copyKeyId(keyId: string) {
+    try {
+      await navigator.clipboard.writeText(keyId);
+      setCopiedKeyId(keyId);
+      window.setTimeout(() => setCopiedKeyId(null), 2000);
+    } catch {
+      setCopiedKeyId(null);
+    }
+  }
   const {
     register,
     handleSubmit,
@@ -180,17 +194,27 @@ export function ApiKeyPanel({
   }
 
   return (
-    <section className="keys-section" aria-labelledby="keys-heading">
-      <div className="keys-heading">
+    <section
+      className="mt-[38px] border-t border-slate-200 pt-8"
+      aria-labelledby="keys-heading"
+    >
+      <div className="flex flex-wrap items-center justify-between gap-5 max-[520px]:flex-col max-[520px]:items-start">
         <div>
-          <span className="eyebrow">QUYỀN TRUY CẬP</span>
-          <h3 id="keys-heading">API keys</h3>
-          <p>Key chỉ hiển thị một lần khi được tạo.</p>
+          <span className={uiStyles.eyebrow}>QUYỀN TRUY CẬP</span>
+          <h3
+            id="keys-heading"
+            className="mt-1.5 mb-1 text-[22px] tracking-[-0.04em]"
+          >
+            API keys
+          </h3>
+          <p className="m-0 text-[13px] text-slate-500">
+            Key chỉ hiển thị một lần khi được tạo.
+          </p>
         </div>
         <button
           ref={createTrigger}
           type="button"
-          className="button button-primary"
+          className={`${uiStyles.buttonPrimary} min-h-[42px]`}
           disabled={Boolean(issued) || issuing}
           aria-expanded={creating}
           aria-controls="create-key-form"
@@ -205,32 +229,36 @@ export function ApiKeyPanel({
 
       {issued ? (
         <div
-          className="secret-panel"
+          className="mt-[22px] grid gap-[11px] rounded-[10px] border border-[#9bb3e8] bg-blue-50 p-[23px] max-[520px]:p-[17px]"
           role="region"
           aria-label="API key vừa tạo"
         >
-          <strong>Hãy lưu API key này ngay</strong>
-          <p>Bạn sẽ không thể xem lại sau khi đóng. Giữ key ở nơi an toàn.</p>
-          <code className="secret-value">{issued.token}</code>
-          <div className="secret-actions">
+          <strong className="text-base">Hãy lưu API key này ngay</strong>
+          <p className="m-0 text-[13px] leading-normal text-[#4f6082]">
+            Bạn sẽ không thể xem lại sau khi đóng. Giữ key ở nơi an toàn.
+          </p>
+          <code className="block w-full select-all rounded-[7px] border border-[#c9d6f3] bg-white p-[15px] font-mono text-xs font-semibold [overflow-wrap:anywhere]">
+            {issued.token}
+          </code>
+          <div className="flex flex-wrap gap-[9px] [&_button]:min-h-[42px]">
             <button
               ref={copyButton}
               type="button"
-              className="button button-primary"
+              className={uiStyles.buttonPrimary}
               onClick={() => void copyToken()}
             >
               Sao chép key
             </button>
             <button
               type="button"
-              className="button button-outline"
+              className={uiStyles.buttonOutline}
               onClick={closeSecret}
             >
               Đã lưu key
             </button>
           </div>
           {copyStatus && (
-            <p className="copy-status" role="status">
+            <p className="font-semibold text-blue-700" role="status">
               {copyStatus}
             </p>
           )}
@@ -240,11 +268,11 @@ export function ApiKeyPanel({
       {creating ? (
         <form
           id="create-key-form"
-          className="key-form"
+          className="mt-[22px] grid gap-[21px] rounded-[10px] border border-slate-200 bg-slate-50 p-[22px] max-[520px]:p-[17px] [&_.field_input]:h-[46px] [&_.field_input]:w-full [&_.field_input]:rounded-lg [&_.field_input]:border [&_.field_input]:border-slate-300 [&_.field_input]:bg-white [&_.field_input]:px-[13px] [&_.field_select]:h-[46px] [&_.field_select]:w-full [&_.field_select]:cursor-pointer [&_.field_select]:rounded-lg [&_.field_select]:border [&_.field_select]:border-slate-300 [&_.field_select]:bg-white [&_.field_select]:px-[13px]"
           noValidate
           onSubmit={handleSubmit(submit)}
         >
-          <div className="field">
+          <div className={uiStyles.field}>
             <label htmlFor="key-name">Tên API key</label>
             <input
               id="key-name"
@@ -255,36 +283,52 @@ export function ApiKeyPanel({
               {...register("name")}
             />
             {errors.name && (
-              <p className="field-error" id="key-name-error" role="alert">
+              <p
+                className={uiStyles.fieldError}
+                id="key-name-error"
+                role="alert"
+              >
                 {errors.name.message}
               </p>
             )}
           </div>
           <fieldset
-            className="scope-fieldset"
+            className="m-0 grid min-w-0 gap-2 border-0 p-0"
             aria-describedby={errors.scopes ? "key-scopes-error" : undefined}
           >
-            <legend>Quyền truy cập</legend>
+            <legend className="mb-[9px] text-[13px] font-bold">
+              Quyền truy cập
+            </legend>
             {scopeOptions.map((scope) => (
-              <label className="scope-option" key={scope.value}>
+              <label
+                className="flex cursor-pointer items-start gap-2.5 rounded-lg border border-slate-200 bg-white px-[13px] py-[11px] has-checked:border-blue-600 has-checked:bg-blue-50"
+                key={scope.value}
+              >
                 <input
                   type="checkbox"
+                  className="mt-0.5 size-[17px] accent-blue-600"
                   value={scope.value}
                   {...register("scopes")}
                 />
-                <span>
-                  <strong>{scope.label}</strong>
-                  <small>{scope.description}</small>
+                <span className="grid gap-[3px]">
+                  <strong className="text-[13px]">{scope.label}</strong>
+                  <small className="text-xs leading-[1.4] text-slate-500">
+                    {scope.description}
+                  </small>
                 </span>
               </label>
             ))}
             {errors.scopes && (
-              <p className="field-error" id="key-scopes-error" role="alert">
+              <p
+                className={uiStyles.fieldError}
+                id="key-scopes-error"
+                role="alert"
+              >
                 {errors.scopes.message}
               </p>
             )}
           </fieldset>
-          <div className="field">
+          <div className={uiStyles.field}>
             <label htmlFor="key-expiration">Thời hạn</label>
             <select id="key-expiration" {...register("expiration")}>
               <option value="30">30 ngày</option>
@@ -294,14 +338,14 @@ export function ApiKeyPanel({
             </select>
           </div>
           {formError && (
-            <p className="form-error" role="alert">
+            <p className={uiStyles.formError} role="alert">
               {formError}
             </p>
           )}
-          <div className="form-actions">
+          <div className={uiStyles.formActions}>
             <button
               type="button"
-              className="button button-outline"
+              className={uiStyles.buttonOutline}
               disabled={issuing}
               onClick={() => {
                 setCreating(false);
@@ -314,7 +358,7 @@ export function ApiKeyPanel({
             </button>
             <button
               type="submit"
-              className="button button-primary"
+              className={uiStyles.buttonPrimary}
               disabled={issuing}
               aria-busy={issuing}
             >
@@ -328,23 +372,28 @@ export function ApiKeyPanel({
         <p
           ref={successNotice}
           tabIndex={-1}
-          className="keys-success"
+          className="mt-[18px] rounded-lg border border-[#a9d5c5] bg-[#effaf5] px-[15px] py-3 text-[13px] text-[#17644d]"
           role="status"
         >
           {successMessage}
         </p>
       )}
       {keysQuery.isPending ? (
-        <p className="keys-message" role="status">
+        <p
+          className="mt-6 rounded-[9px] border border-dashed border-[#cbd7e8] bg-slate-50 p-[22px] text-[13px] text-slate-500"
+          role="status"
+        >
           Đang tải API key...
         </p>
       ) : null}
       {keysQuery.isError && !keysQuery.data ? (
-        <div className="keys-message">
-          <p role="alert">Không thể tải API key.</p>
+        <div className="mt-6 rounded-[9px] border border-dashed border-[#cbd7e8] bg-slate-50 p-[22px] text-[13px] text-slate-500">
+          <p role="alert" className="mb-2">
+            Không thể tải API key.
+          </p>
           <button
             type="button"
-            className="text-action"
+            className={uiStyles.textAction}
             onClick={() => void keysQuery.refetch()}
           >
             Thử lại
@@ -352,16 +401,43 @@ export function ApiKeyPanel({
         </div>
       ) : null}
       {keysQuery.isSuccess && keysQuery.data.length === 0 ? (
-        <p className="keys-message">Chưa có API key nào</p>
+        <p className="mt-6 rounded-[9px] border border-dashed border-[#cbd7e8] bg-slate-50 p-[22px] text-[13px] text-slate-500">
+          Chưa có API key nào
+        </p>
       ) : null}
       {keysQuery.data && keysQuery.data.length > 0 ? (
-        <ul className="key-list">
+        <ul className="mt-[23px] grid list-none gap-2.5 p-0">
           {keysQuery.data.map((key) => (
-            <li key={key.id} className="key-item">
-              <div className="key-item-top">
+            <li
+              key={key.id}
+              className="min-w-0 rounded-lg border border-slate-200 bg-white p-5 hover:border-slate-300"
+            >
+              <div className="flex items-start justify-between gap-[14px] max-[520px]:flex-col">
                 <div>
-                  <h4>{key.name}</h4>
-                  <span className="key-status" data-status={keyStatus(key)}>
+                  <h4 className="mr-2.5 inline text-[15px] [overflow-wrap:anywhere]">
+                    {key.name}
+                  </h4>
+                  <div className="my-[5px] inline-flex items-center gap-[7px] text-slate-500">
+                    <code className="text-[11px]">
+                      fsp_{key.id.slice(0, 8)}…••••
+                    </code>
+                    <button
+                      type="button"
+                      className="grid size-[26px] place-items-center rounded-md border border-slate-200 bg-white text-blue-600 hover:bg-blue-50"
+                      onClick={() => void copyKeyId(key.id)}
+                      aria-label={`Sao chép ID khóa ${key.name}`}
+                      title="Chỉ sao chép ID; secret không thể xem lại"
+                    >
+                      {copiedKeyId === key.id ? (
+                        <Check size={14} />
+                      ) : (
+                        <Copy size={14} />
+                      )}
+                    </button>
+                  </div>
+                  <span
+                    className={`inline-block whitespace-nowrap rounded-full px-2 py-1 text-[10px] font-bold ${keyStatus(key) === "Đã thu hồi" ? "bg-slate-100 text-slate-500" : keyStatus(key) === "Hết hạn" ? "bg-orange-50 text-amber-700" : "bg-[#eaf7f2] text-[#187459]"}`}
+                  >
                     {keyStatus(key)}
                   </span>
                 </div>
@@ -369,7 +445,7 @@ export function ApiKeyPanel({
                   <button
                     id={`revoke-${key.id}`}
                     type="button"
-                    className="text-action danger-action"
+                    className={`${uiStyles.textAction} whitespace-nowrap text-red-700`}
                     onClick={() => {
                       setConfirmId(key.id);
                       setRevokeError("");
@@ -379,12 +455,17 @@ export function ApiKeyPanel({
                   </button>
                 ) : null}
               </div>
-              <div className="scope-tags">
+              <div className="mt-[14px] flex flex-wrap gap-1.5">
                 {key.scopes.map((scope) => (
-                  <span key={scope}>{scope}</span>
+                  <span
+                    key={scope}
+                    className="rounded-[5px] bg-[#eef3fb] px-[7px] py-[5px] font-mono text-[10px] font-semibold text-[#495c78]"
+                  >
+                    {scope}
+                  </span>
                 ))}
               </div>
-              <dl className="key-meta">
+              <dl className="mt-[17px] flex flex-wrap gap-x-[25px] gap-y-[13px] border-t border-slate-100 pt-[14px] [&>div]:grid [&>div]:gap-1 [&_dt]:text-[10px] [&_dt]:text-slate-500 [&_dd]:m-0 [&_dd]:text-xs [&_dd]:font-semibold">
                 <div>
                   <dt>Tạo ngày</dt>
                   <dd>{displayDate(key.createdAt)}</dd>
@@ -399,20 +480,20 @@ export function ApiKeyPanel({
                 </div>
               </dl>
               {confirmId === key.id ? (
-                <div className="revoke-confirm">
-                  <p>
+                <div className="mt-4 grid gap-[11px] rounded-lg border border-[#f0c9d0] bg-[#fff7f8] p-[15px]">
+                  <p className="m-0 text-[13px] leading-normal text-[#7e2435]">
                     Thu hồi key {key.name}? Ứng dụng dùng key này sẽ mất quyền
                     truy cập ngay. Không thể hoàn tác.
                   </p>
                   {revokeError && (
-                    <p className="form-error" role="alert">
+                    <p className={`${uiStyles.formError} m-0`} role="alert">
                       {revokeError}
                     </p>
                   )}
-                  <div className="form-actions">
+                  <div className={uiStyles.formActions}>
                     <button
                       type="button"
-                      className="button button-outline"
+                      className={uiStyles.buttonOutline}
                       disabled={revokeMutation.isPending}
                       onClick={() => {
                         returnFocusId.current = key.id;
@@ -424,7 +505,7 @@ export function ApiKeyPanel({
                     </button>
                     <button
                       type="button"
-                      className="button button-danger"
+                      className={uiStyles.buttonDanger}
                       disabled={revokeMutation.isPending}
                       aria-busy={revokeMutation.isPending}
                       onClick={() => void confirmRevoke(key)}

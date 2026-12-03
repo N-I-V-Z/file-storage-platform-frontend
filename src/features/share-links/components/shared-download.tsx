@@ -1,5 +1,7 @@
 "use client";
 
+import { uiStyles } from "@/src/components/ui/tailwind-styles";
+
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { formatBytes } from "@/src/features/projects/usage-format";
@@ -62,35 +64,37 @@ export function SharedDownload() {
   }
 
   return (
-    <main className="share-page">
-      <div className="share-card">
-        <span className="eyebrow">FILE STORAGE PLATFORM / SHARE</span>
-        <h1>Tệp được chia sẻ với bạn</h1>
+    <main className="grid flex-1 place-items-center bg-slate-50 px-5 py-12">
+      <div className="w-[min(100%,540px)] rounded-[14px] border border-slate-200 bg-white p-[clamp(24px,5vw,40px)] shadow-[0_18px_55px_rgba(24,48,83,0.08)] [&_p]:text-slate-600">
+        <span className={uiStyles.eyebrow}>FILE STORAGE PLATFORM / SHARE</span>
+        <h1 className="my-3 text-[clamp(25px,4vw,36px)]">
+          Tệp được chia sẻ với bạn
+        </h1>
         <p>Link này chỉ cho phép tải tệp trong thời hạn người gửi đã chọn.</p>
         {file ? (
-          <div className="share-file">
+          <div className="my-6 grid gap-1 rounded-[9px] border border-slate-200 p-4 [overflow-wrap:anywhere]">
             <strong>{file.name}</strong>
-            <span>
+            <span className="text-xs text-slate-600">
               {formatBytes(BigInt(file.size))} · {file.contentType}
             </span>
           </div>
         ) : null}
         {status ? (
-          <p role="status" className="share-status">
+          <p role="status" className="mt-[18px]">
             {status}
           </p>
         ) : null}
         {file ? (
           <button
             type="button"
-            className="button button-primary"
+            className={`${uiStyles.buttonPrimary} mr-2 mt-2`}
             disabled={busy}
             onClick={() => void download()}
           >
             {busy ? "Đang tải..." : "Tải tệp xuống"}
           </button>
         ) : null}
-        <Link className="button button-outline" href="/">
+        <Link className={`${uiStyles.buttonOutline} mr-2 mt-2`} href="/">
           Về trang chủ
         </Link>
       </div>

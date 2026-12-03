@@ -4,18 +4,18 @@ name: "File Storage Platform"
 description: "A calm workspace for controlling private file storage."
 colors:
   ink: "#15253E"
-  primary: "#2754C7"
-  primary-hover: "#1D429E"
-  muted: "#52647C"
-  border: "#D8E0EB"
-  background: "#F3F6FA"
+  primary: "#2563EB"
+  primary-hover: "#1D4ED8"
+  muted: "#475569"
+  border: "#E2E8F0"
+  background: "#F8FAFC"
   surface: "#FFFFFF"
   error: "#A82A42"
 typography:
   sans:
-    fontFamily: "Geist, Segoe UI, Arial, sans-serif"
+    fontFamily: "Inter, Segoe UI, Arial, sans-serif"
   mono:
-    fontFamily: "Geist Mono, monospace"
+    fontFamily: "JetBrains Mono, monospace"
 rounded:
   DEFAULT: "0.5rem"
   sm: "0.5rem"
@@ -32,6 +32,10 @@ components:
 
 # File Storage Platform Design System
 
+## Current direction
+
+The application now uses a full-height 240px sidebar on desktop and a drawer on mobile. Headings use Plus Jakarta Sans, body copy uses Inter, and IDs/code use JetBrains Mono. Public documentation is a focused third-party integration guide covering only API-key operations, with copyable cURL examples and an English AI skill download. The project switcher is a native select; the five tabs retain their keyboard contract and use a reduced-motion-aware sliding indicator. API key list entries never expose or copy the once-only secret. Production connectivity errors during session restore offer retry without treating a temporary server outage as logout.
+
 ## Public pages and compact navigation
 
 The landing page explains project, file, and access workflows; `/docs` provides a practical guide. Both use the file index motif and share authentication-aware navigation. The selected project uses five tabs (Tệp, Dung lượng, Thùng rác, API key, Hoạt động) with only one panel mounted. Compact actions are bordered buttons; refresh uses an accessible SVG icon button. The landing hero enters once and its status dot pulses softly when reduced motion is not requested.
@@ -42,13 +46,13 @@ The visual reference is a quiet file index: aligned paths, compact metadata, and
 
 ## Tokens and layout
 
-`app/globals.css` owns the runtime CSS variables; this file records their intended roles. Ink is primary text and the dark auth panel. Blue identifies the main action and focus. Muted text remains secondary, while errors pair red with an explicit sentence. Use `--surface-soft` for inset controls and `--surface-blue` for selected items. Geist is the main typeface with a local system fallback; Geist Mono is reserved for IDs, paths, and values. The page max is 1280px for the workspace and 1220px for the landing page. The home hero uses two columns above 850px and one below; auth becomes a single column below 850px. Content scrolls naturally on short screens.
+`app/globals.css` owns the runtime CSS variables; this file records their intended roles. Ink is primary text and the dark auth panel. Blue identifies the main action and focus. Muted text remains secondary, while errors pair red with an explicit sentence. Use `--surface-soft` for inset controls and `--surface-blue` for selected items. Headings use Plus Jakarta Sans, body uses Inter, and IDs, paths, and code use JetBrains Mono. The full-height workspace shell has a 240px sidebar and a responsive content area. The home hero uses two columns above 850px and one below; auth becomes a single column below 850px.
 
 ## Components and states
 
-Buttons have solid primary and outlined secondary styles, visible focus, hover, pressed, disabled, and busy text states. Hover changes color or shadow without shifting the control. Inputs use visible labels, 50px height on auth screens, associated inline errors, and `aria-invalid`. Submit errors stay in an alert near the action. The dashboard shows a loading status until the cookie session has been checked. Failed logout keeps the session visible and offers retry through the same button. The dashboard uses a compact project rail beside the selected project's detail, stacking them below 850px. The API key list shows scope tags and metadata; a separate panel shows a newly issued secret once with copy and close actions. Revoke uses an inline confirmation, not a modal.
+Buttons have solid primary and outlined secondary styles, visible focus, hover, pressed, disabled, and busy text states. Hover changes color or shadow without shifting the control. Inputs use visible labels, 50px height on auth screens, associated inline errors, and `aria-invalid`. Submit errors stay in an alert near the action. The dashboard shows a loading status until the cookie session has been checked. Failed logout keeps the session visible and offers retry through the same button. The project switcher lives in the sidebar; the selected project's detail fills the content area. The API key list shows scope tags and metadata; a separate panel shows a newly issued secret once with copy and close actions. Revoke uses an inline confirmation, not a modal.
 
-The file explorer sits in the Tệp tab. Folder chips, compact filters, upload drop area, and file rows share the same quiet borders and blue selected state. File rows show name, MIME, size, and short visible action labels; accessible names include the file name. Preview opens inline and can be closed without changing projects. Audit and admin tables share the same header, row, and pagination styling, with horizontal scrolling on narrow screens.
+The file explorer sits in the Tệp tab. Folder chips, compact filters, upload drop area, and file rows share the same quiet borders and blue selected state. File rows show name, MIME, size, and short visible action labels; accessible names include the file name. Preview opens inline and can be closed without changing projects. Activity uses a timeline; admin reports use tables with horizontal scrolling on narrow screens.
 
 ## Motion and content
 
