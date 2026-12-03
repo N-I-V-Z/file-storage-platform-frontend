@@ -2736,7 +2736,7 @@ select,
   line-height: 1.75;
   color: var(--muted);
 }
-.reference-tutorial a:not(.reference-topic-card) {
+.reference-tutorial a:not(.button):not(.reference-topic-card) {
   color: var(--blue-dark);
   text-decoration: underline;
   text-underline-offset: 3px;
