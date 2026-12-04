@@ -9,6 +9,8 @@ import {
 const allowed = [
   "GET /projects/:projectId/key-access",
   "POST /projects/:projectId/files",
+  "DELETE /projects/:projectId/files/:fileId",
+  "DELETE /projects/:projectId/trash/:fileId",
   "HEAD /projects/:projectId/files/:fileId/download",
   "GET /projects/:projectId/files/:fileId/download",
   "GET /projects/:projectId/files/:fileId/thumbnail",
@@ -21,7 +23,7 @@ describe("third-party API reference", () => {
     ).toEqual(allowed);
     for (const endpoint of integrationEndpoints) {
       expect(endpoint.scope).toMatch(
-        /^(projects:read|files:read|files:write)$/,
+        /^(projects:read|files:read|files:write|files:delete)$/,
       );
       expect(endpoint.input).toBeTruthy();
       expect(endpoint.result).toBeTruthy();
@@ -51,6 +53,8 @@ describe("third-party API reference", () => {
     expect(skill).toContain("FILE_STORAGE_API_KEY");
     expect(skill).toContain("GET /projects/{projectId}/key-access");
     expect(skill).toContain("POST /projects/{projectId}/files");
+    expect(skill).toContain("DELETE /projects/{projectId}/files/{fileId}");
+    expect(skill).toContain("DELETE /projects/{projectId}/trash/{fileId}");
     expect(skill).toContain("X-Folder-Name");
     expect(skill).not.toContain("X-Folder-Id: <folder-uuid>");
     expect(skill).toContain(

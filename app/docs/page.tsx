@@ -11,7 +11,7 @@ import { readEnvironment } from "@/src/lib/env";
 
 const title = "Tích hợp API lưu trữ | File Storage Platform";
 const description =
-  "Hướng dẫn tích hợp File Storage Platform vào ứng dụng bên thứ ba bằng API key: kiểm tra project, upload và download tệp.";
+  "Hướng dẫn tích hợp File Storage Platform vào ứng dụng bên thứ ba bằng API key: kiểm tra project, upload, download và dọn tệp.";
 const docsSectionClass =
   "scroll-mt-[30px] border-b border-slate-200 py-[46px] [&>h2]:my-[10px_20px] [&>h2]:text-[clamp(24px,2.7vw,32px)] [&_p]:text-sm [&_p]:leading-[1.75] [&_p]:text-slate-600";
 
@@ -43,7 +43,7 @@ export default function DocsPage() {
         </h1>
         <p className="max-w-[680px] text-base leading-[1.7] text-slate-600">
           Dùng API key của một project để upload và tải tệp từ backend của ứng
-          dụng. Tạo project và cấp key trong dashboard, sau đó tích hợp bốn thao
+          dụng. Tạo project và cấp key trong dashboard, sau đó tích hợp các thao
           tác bên dưới. Mỗi key chỉ truy cập project và scope đã được cấp.
         </p>
         <div className="mt-7 flex flex-wrap items-center gap-x-5 gap-y-2.5 rounded-[10px] border border-slate-200 bg-white px-4 py-[13px]">
@@ -77,8 +77,9 @@ export default function DocsPage() {
             <h3>Project ID và API key</h3>
             <p>
               Sao chép ID trong dashboard. Cấp key với <code>files:write</code>{" "}
-              để upload, <code>files:read</code> để download;{" "}
-              <code>projects:read</code> chỉ cần khi kiểm tra project.
+              để upload, <code>files:read</code> để download,{" "}
+              <code>files:delete</code> để dọn tệp; <code>projects:read</code>{" "}
+              chỉ cần khi kiểm tra project.
             </p>
           </article>
           <article>
@@ -107,12 +108,18 @@ export FILE_STORAGE_FILE_ID="<file-uuid>"`}
 
       <section className={docsSectionClass} id="endpoint">
         <span className={uiStyles.eyebrow}>API REFERENCE / API KEY ONLY</span>
-        <h2>Bốn thao tác dành cho ứng dụng bên thứ ba</h2>
+        <h2>Các thao tác dành cho ứng dụng bên thứ ba</h2>
         <p>
           Upload nhận PNG, JPEG, WebP, PDF, MP4 và ZIP; giới hạn mặc định là 512
           MiB mỗi tệp. Tệp chỉ được trả về khi đã vượt qua kiểm tra định dạng và
           quét malware. Hệ thống hiện không cung cấp danh sách tệp qua API key,
           vì vậy ứng dụng cần lưu file ID sau upload.
+        </p>
+        <p>
+          Nếu người dùng hủy thao tác trong ứng dụng của bạn, dùng key có quyền
+          <code> files:delete</code> để chuyển file vào thùng rác, rồi gọi xóa
+          vĩnh viễn. Chỉ bước thứ hai mới hoàn lại dung lượng quota. Quyền này
+          áp dụng cho mọi file trong project, nên chỉ cấp cho backend tin cậy.
         </p>
         {integrationEndpoints.map((endpoint) => (
           <article
@@ -121,7 +128,7 @@ export FILE_STORAGE_FILE_ID="<file-uuid>"`}
           >
             <div className="flex items-center gap-[11px]">
               <span
-                className={`inline-block rounded-[5px] px-1.5 py-1 font-mono text-[10px] font-extrabold ${endpoint.method === "POST" ? "bg-green-100 text-green-800" : "bg-blue-100 text-blue-700"}`}
+                className={`inline-block rounded-[5px] px-1.5 py-1 font-mono text-[10px] font-extrabold ${endpoint.method === "POST" ? "bg-green-100 text-green-800" : endpoint.method === "DELETE" ? "bg-red-100 text-red-800" : "bg-blue-100 text-blue-700"}`}
               >
                 {endpoint.method}
               </span>
@@ -239,8 +246,9 @@ export FILE_STORAGE_FILE_ID="<file-uuid>"`}
           Các thao tác JSON thành công trả <code>success: true</code>,{" "}
           <code>data</code> và <code>timestamp</code>. Upload trả{" "}
           <code>status: ready</code> và <code>data.id</code>. GET download trả
-          binary stream; HEAD download chỉ trả header. Khi lỗi, kiểm tra HTTP
-          status cùng <code>error.code</code>, <code>error.message</code> và{" "}
+          binary stream; HEAD download chỉ trả header. Hai lệnh DELETE thành
+          công trả 204, không có body. Khi lỗi, kiểm tra HTTP status cùng{" "}
+          <code>error.code</code>, <code>error.message</code> và{" "}
           <code>error.details</code>.
         </p>
         <p className="my-4 text-sm leading-7 text-slate-700">

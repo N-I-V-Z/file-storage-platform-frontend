@@ -4,6 +4,7 @@ export const apiKeyScopeSchema = z.enum([
   "projects:read",
   "files:read",
   "files:write",
+  "files:delete",
 ]);
 
 export const apiKeySchema = z.strictObject({

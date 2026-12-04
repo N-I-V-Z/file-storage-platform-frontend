@@ -1,8 +1,8 @@
 export type IntegrationEndpoint = {
-  method: "GET" | "POST" | "HEAD";
+  method: "GET" | "POST" | "HEAD" | "DELETE";
   path: string;
   title: string;
-  scope: "projects:read" | "files:write" | "files:read";
+  scope: "projects:read" | "files:write" | "files:read" | "files:delete";
   input: string;
   result: string;
   errors: string;
@@ -71,6 +71,54 @@ export const integrationEndpoints: IntegrationEndpoint[] = [
         required: "Không",
         description:
           "64 ký tự hex thường; backend so sánh với SHA-256 thực tế của nội dung tệp và trả 400 nếu khác.",
+      },
+    ],
+  },
+  {
+    method: "DELETE",
+    path: "/projects/:projectId/files/:fileId",
+    title: "Chuyển tệp vào thùng rác",
+    scope: "files:delete",
+    input:
+      "Path projectId/fileId là UUID. Không có body. Key được phép xóa mọi tệp trong project được cấp quyền.",
+    result:
+      "204 không có body. Tệp không còn tải được, nhưng vẫn tính vào quota cho đến khi xóa vĩnh viễn.",
+    errors:
+      "401 key thiếu hoặc đã thu hồi; 403 sai project hoặc thiếu scope; 404 tệp không tồn tại hoặc đã vào thùng rác; 429 quá giới hạn.",
+    options: [
+      {
+        name: "projectId, fileId (path)",
+        required: "Có",
+        description: "UUID project và ID tệp cần dọn.",
+      },
+      {
+        name: "Authorization (header)",
+        required: "Có",
+        description: "ApiKey <key> với scope files:delete.",
+      },
+    ],
+  },
+  {
+    method: "DELETE",
+    path: "/projects/:projectId/trash/:fileId",
+    title: "Xóa vĩnh viễn và thu hồi quota",
+    scope: "files:delete",
+    input:
+      "Path projectId/fileId là UUID. Chỉ dùng sau bước chuyển vào thùng rác. Không có body.",
+    result:
+      "204 không có body sau khi xóa object và metadata, dung lượng của tệp được hoàn lại vào quota.",
+    errors:
+      "401 key thiếu hoặc đã thu hồi; 403 sai project hoặc thiếu scope; 404 tệp không ở thùng rác; 429 quá giới hạn; 503 lưu trữ tạm thời không sẵn sàng.",
+    options: [
+      {
+        name: "projectId, fileId (path)",
+        required: "Có",
+        description: "Cùng UUID đã dùng ở bước chuyển vào thùng rác.",
+      },
+      {
+        name: "Authorization (header)",
+        required: "Có",
+        description: "ApiKey <key> với scope files:delete.",
       },
     ],
   },
