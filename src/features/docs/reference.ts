@@ -166,9 +166,9 @@ export const integrationEndpoints: IntegrationEndpoint[] = [
     input:
       "Path projectId/fileId là UUID; Authorization: ApiKey <key> có scope files:read. Tùy chọn If-None-Match khi đã lưu ảnh trước đó.",
     result:
-      "200 image/webp tối đa 320 px; 202 không có body, Retry-After: 2 khi worker chưa xong; 304 không có body khi ETag khớp.",
+      "200 image/webp tối đa 320 px; 202 không có body, Retry-After: 2 khi worker chưa xong; 304 không có body khi ETag khớp. Nếu tác vụ chờ quá 5 phút, API trả 503 với mã THUMBNAIL_PROCESSING_DELAYED và Retry-After: 30; có thể thử lại sau đó.",
     errors:
-      "401 thiếu key; 403 sai project/scope; 404 file không READY hoặc chưa quét sạch; 415 không phải PNG/JPEG/WebP; 422 ảnh không thể xử lý; 429 quá tải; 503 storage chưa sẵn sàng.",
+      "401 thiếu key; 403 sai project/scope; 404 file không READY hoặc chưa quét sạch; 415 không phải PNG/JPEG/WebP; 422 tác vụ tạo ảnh thất bại vĩnh viễn; 429 quá tải; 503 xử lý quá hạn hoặc storage chưa sẵn sàng.",
     options: [
       {
         name: "projectId, fileId (path)",
