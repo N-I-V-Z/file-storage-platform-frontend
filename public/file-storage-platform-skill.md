@@ -78,7 +78,7 @@ curl -fL -D - "$FILE_STORAGE_API_BASE_URL/projects/$FILE_STORAGE_PROJECT_ID/file
   --output thumbnail.webp
 ```
 
-Check the HTTP status before using the output file: 200 contains WebP bytes; 202 has no body and `Retry-After: 2`, so retry after the indicated delay with a bounded attempt count; 304 has no body and means the thumbnail matches an `If-None-Match` ETag you supplied. A non-image file returns 415, an image the worker could not decode returns 422, and a missing, trashed, or unscanned file returns 404. The response remains `private, no-store`; store any retained copy only in your application's protected storage.
+Check the HTTP status before using the output file: 200 contains WebP bytes; 202 has no body and `Retry-After: 2`, so retry after the indicated delay with a bounded attempt count; 304 has no body and means the thumbnail matches an `If-None-Match` ETag you supplied. If processing remains pending for over five minutes, 503 with code `THUMBNAIL_PROCESSING_DELAYED` and `Retry-After: 30` means the worker is delayed or unavailable; retry later with bounded backoff. A non-image file returns 415, a permanently failed thumbnail returns 422, and a missing, trashed, or unscanned file returns 404. The response remains `private, no-store`; store any retained copy only in your application's protected storage.
 
 ## Errors and completion
 
