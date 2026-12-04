@@ -7,7 +7,6 @@ import { useState } from "react";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { useForm } from "react-hook-form";
 import { ApiError } from "@/src/lib/http/api-client";
-import { StorageIcon } from "@/src/components/ui/storage-icon";
 import { formatBytes } from "@/src/features/projects/usage-format";
 import { projectKeys } from "@/src/features/projects/api/projects.keys";
 import { moveToTrash } from "../api/trash.api";
@@ -16,6 +15,7 @@ import { useFiles } from "../hooks/use-files";
 import { FolderNavigator } from "./folder-navigator";
 import { UploadPanel } from "./upload-panel";
 import { FilePreview } from "./file-preview";
+import { FileThumbnail } from "./file-thumbnail";
 import { canPreview, saveDownload } from "../api/download.api";
 import type { StoredFile } from "../schemas/files.schemas";
 import { SharePanel } from "@/src/features/share-links/components/share-panel";
@@ -311,9 +311,11 @@ export function FileExplorer({
           <ul className={fileStyles.list}>
             {page.items.map((file) => (
               <li key={file.id} className={fileStyles.item}>
-                <span className={fileStyles.icon} aria-hidden="true">
-                  <StorageIcon kind="file" />
-                </span>
+                <FileThumbnail
+                  userId={userId}
+                  projectId={projectId}
+                  file={file}
+                />
                 <div className={fileStyles.name}>
                   <strong>{file.originalName}</strong>
                   <span>{file.contentType}</span>
