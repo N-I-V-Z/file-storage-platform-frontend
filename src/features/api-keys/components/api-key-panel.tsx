@@ -27,12 +27,18 @@ const scopeOptions = [
   {
     value: "files:read",
     label: "Đọc tệp",
-    description: "Dành cho API tải tệp ở giai đoạn sau.",
+    description: "Tải tệp và ảnh thu nhỏ riêng tư.",
   },
   {
     value: "files:write",
     label: "Ghi tệp",
-    description: "Dành cho API tải lên ở giai đoạn sau.",
+    description: "Upload tệp vào project.",
+  },
+  {
+    value: "files:delete",
+    label: "Xóa tệp",
+    description:
+      "Cho phép chuyển bất kỳ tệp nào trong project vào thùng rác và xóa vĩnh viễn. Chỉ cấp cho backend tin cậy.",
   },
 ] as const;
 

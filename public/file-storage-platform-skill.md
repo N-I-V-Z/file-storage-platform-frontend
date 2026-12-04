@@ -1,6 +1,6 @@
 ---
 name: file-storage-platform-integration
-description: Integrate a server-side application with File Storage Platform using project-scoped API keys for project access checks, file uploads, and private downloads.
+description: Integrate a server-side application with File Storage Platform using project-scoped API keys for project access checks, file uploads, private downloads, and file cleanup.
 ---
 
 # File Storage Platform integration
@@ -23,11 +23,13 @@ Read the key at runtime on the server. Keep it out of client bundles, source con
 | --------------- | ---------------------------------------------------- | ---------------------------------------------------- |
 | `projects:read` | `GET /projects/{projectId}/key-access`               | Confirm access to the configured project.            |
 | `files:write`   | `POST /projects/{projectId}/files`                   | Upload exactly one file.                             |
+| `files:delete`  | `DELETE /projects/{projectId}/files/{fileId}`        | Move a file to trash.                                |
+| `files:delete`  | `DELETE /projects/{projectId}/trash/{fileId}`        | Permanently remove a trashed file and reclaim quota. |
 | `files:read`    | `HEAD /projects/{projectId}/files/{fileId}/download` | Read file metadata and range headers without a body. |
 | `files:read`    | `GET /projects/{projectId}/files/{fileId}/download`  | Stream the private file or a byte range.             |
 | `files:read`    | `GET /projects/{projectId}/files/{fileId}/thumbnail` | Read a private 320 px WebP thumbnail.                |
 
-These are the complete API-key operations. Project management, file listing, folders, trash, share links, audit, admin, and account/session operations are outside this integration. Persist the file ID returned by upload in the integrating application's database; API keys cannot list files later.
+These are the complete API-key operations. Project management, file listing, trash listing/restoration, share links, audit, admin, and account/session operations are outside this integration. Persist the file ID returned by upload in the integrating application's database; API keys cannot list files later.
 
 ## Upload
 
@@ -67,6 +69,21 @@ curl -fL "$FILE_STORAGE_API_BASE_URL/projects/$FILE_STORAGE_PROJECT_ID/files/$FI
 Use `HEAD` on the same URL to read `Content-Type`, `Content-Disposition`, `Content-Length`, `ETag`, and `Accept-Ranges`. Both HEAD and GET accept optional `Range`, `If-Range`, and `If-None-Match` headers. `Range` supports one interval in the forms `bytes=0-1023`, `bytes=1024-`, or `bytes=-1024`; multiple intervals are not supported. Send `If-Range` with the quoted `ETag` from a prior HEAD/GET. If it does not match, the server ignores `Range` and returns the full file (200). A valid range returns 206 with `Content-Range`; an invalid or unsatisfiable range returns 416 with `Content-Range: bytes */<size>`. Send `If-None-Match` with a previously saved ETag to receive 304 without a body when unchanged; this is evaluated before `Range`. HEAD has the same status and headers but no body. Stream GET's binary response to the destination; do not parse it as JSON or buffer large files entirely in memory.
 
 The response uses `Cache-Control: private, no-store`. Automatic browser HTTP caching is disabled. A 304 helps only if your server or client explicitly keeps a protected copy and its ETag; validate authorization on every revalidation.
+
+## Cleanup of abandoned uploads
+
+Use a server-side key with `files:delete` only when the integrating application has decided that the stored file is no longer needed. This scope can delete **any file in the key's project**, including files uploaded with other keys. Keep it off browser clients and issue it only to trusted backend services.
+
+Call both endpoints in order with the same `fileId` saved from the upload response:
+
+```bash
+curl -i -X DELETE "$FILE_STORAGE_API_BASE_URL/projects/$FILE_STORAGE_PROJECT_ID/files/$FILE_STORAGE_FILE_ID" \
+  -H "Authorization: ApiKey $FILE_STORAGE_API_KEY"
+curl -i -X DELETE "$FILE_STORAGE_API_BASE_URL/projects/$FILE_STORAGE_PROJECT_ID/trash/$FILE_STORAGE_FILE_ID" \
+  -H "Authorization: ApiKey $FILE_STORAGE_API_KEY"
+```
+
+The first request returns 204 and makes the file unavailable for download; it does not reclaim quota. The second returns 204 after permanent removal and quota reclamation. Neither response has a body. A missing/revoked key returns 401, wrong project or missing scope returns 403, an unknown file or wrong lifecycle state returns 404, rate limiting returns 429, and temporary storage failure during purge returns 503. On an ambiguous network failure, check the file state through your application's own records or owner dashboard before retrying; do not assume that a failed response means the delete did not happen.
 
 ## Private image thumbnail
 

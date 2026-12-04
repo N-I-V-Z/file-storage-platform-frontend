@@ -98,6 +98,30 @@ describe("ApiKeyPanel", () => {
     expect(issueApiKey).not.toHaveBeenCalled();
   });
 
+  it("issues a key with the explicit delete scope", async () => {
+    vi.mocked(listApiKeys).mockResolvedValue([]);
+    vi.mocked(issueApiKey).mockResolvedValue({
+      ...key,
+      scopes: ["files:delete"],
+      token,
+    });
+    setup();
+    await screen.findByText("Chưa có API key nào");
+    fireEvent.click(screen.getByRole("button", { name: "Tạo API key" }));
+    fireEvent.change(screen.getByLabelText("Tên API key"), {
+      target: { value: "Cleaner" },
+    });
+    fireEvent.click(screen.getByRole("checkbox", { name: /Đọc tệp/ }));
+    fireEvent.click(screen.getByRole("checkbox", { name: /Xóa tệp/ }));
+    fireEvent.click(screen.getByRole("button", { name: "Cấp key" }));
+    await waitFor(() =>
+      expect(issueApiKey).toHaveBeenCalledWith(
+        projectId,
+        expect.objectContaining({ scopes: ["files:delete"] }),
+      ),
+    );
+  });
+
   it("keeps the create form open when issuance fails", async () => {
     vi.mocked(listApiKeys).mockResolvedValue([]);
     vi.mocked(issueApiKey).mockRejectedValue(new Error("offline"));
