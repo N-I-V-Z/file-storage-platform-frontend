@@ -11,6 +11,7 @@ const allowed = [
   "POST /projects/:projectId/files",
   "HEAD /projects/:projectId/files/:fileId/download",
   "GET /projects/:projectId/files/:fileId/download",
+  "GET /projects/:projectId/files/:fileId/thumbnail",
 ];
 
 describe("third-party API reference", () => {
@@ -55,6 +56,10 @@ describe("third-party API reference", () => {
     expect(skill).toContain(
       "GET /projects/{projectId}/files/{fileId}/download",
     );
+    expect(skill).toContain(
+      "GET /projects/{projectId}/files/{fileId}/thumbnail",
+    );
+    expect(skill).toContain("If-None-Match");
     expect(skill).not.toContain("/auth/");
     expect(skill).not.toContain("Authorization: Bearer");
   });
