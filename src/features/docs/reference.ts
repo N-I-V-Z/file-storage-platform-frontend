@@ -80,9 +80,9 @@ export const integrationEndpoints: IntegrationEndpoint[] = [
     title: "Kiểm tra tệp trước khi tải",
     scope: "files:read",
     input:
-      "Path projectId và fileId là UUID. Tùy chọn Range: bytes=0-1023 và If-Range: <ETag>. Không có body.",
+      "Path projectId và fileId là UUID. Tùy chọn Range, If-Range và If-None-Match. Không có body.",
     result:
-      "200/206 không có body; đọc Content-Type, Content-Disposition, Content-Length, ETag, Accept-Ranges và Content-Range nếu có.",
+      "200/206 không có body; 304 khi If-None-Match khớp. Đọc Content-Type, Content-Disposition, Content-Length, ETag, Accept-Ranges và Content-Range nếu có.",
     errors:
       "401 key thiếu; 403 sai project/scope; 404 file không READY; 416 range không hợp lệ.",
     options: [
@@ -108,6 +108,12 @@ export const integrationEndpoints: IntegrationEndpoint[] = [
         description:
           "ETag từ HEAD/GET, dùng cùng Range; nếu không khớp, server trả toàn tệp (200).",
       },
+      {
+        name: "If-None-Match (header)",
+        required: "Không",
+        description:
+          "ETag đã lưu của tệp. Nếu khớp, trả 304 trước khi xét Range; chỉ hữu ích khi client tự lưu bản cũ vì response dùng no-store.",
+      },
     ],
   },
   {
@@ -116,9 +122,9 @@ export const integrationEndpoints: IntegrationEndpoint[] = [
     title: "Tải tệp hoặc byte range",
     scope: "files:read",
     input:
-      "Path projectId và fileId là UUID. Tùy chọn Range: bytes=0-1023, bytes=1024- hoặc bytes=-1024; If-Range dùng cùng ETag.",
+      "Path projectId và fileId là UUID. Tùy chọn Range: bytes=0-1023, bytes=1024- hoặc bytes=-1024; If-Range và If-None-Match dùng cùng ETag.",
     result:
-      "200 binary toàn tệp hoặc 206 binary một phần kèm Content-Range. Không có JSON success envelope.",
+      "200 binary toàn tệp, 206 binary một phần kèm Content-Range, hoặc 304 không có body khi If-None-Match khớp. Không có JSON success envelope.",
     errors:
       "401 key thiếu; 403 sai project/scope; 404 file không READY; 416 range sai; 429 quá tải; 503 storage chưa sẵn sàng.",
     options: [
@@ -144,6 +150,41 @@ export const integrationEndpoints: IntegrationEndpoint[] = [
         description:
           "ETag từ HEAD/GET, dùng cùng Range; nếu không khớp, server trả toàn tệp (200).",
       },
+      {
+        name: "If-None-Match (header)",
+        required: "Không",
+        description:
+          "ETag đã lưu của tệp. 304 không trả nội dung; client tự dùng bản đã lưu. Header này được xét trước Range. no-store vẫn áp dụng.",
+      },
+    ],
+  },
+  {
+    method: "GET",
+    path: "/projects/:projectId/files/:fileId/thumbnail",
+    title: "Lấy ảnh thu nhỏ riêng tư",
+    scope: "files:read",
+    input:
+      "Path projectId/fileId là UUID; Authorization: ApiKey <key> có scope files:read. Tùy chọn If-None-Match khi đã lưu ảnh trước đó.",
+    result:
+      "200 image/webp tối đa 320 px; 202 không có body, Retry-After: 2 khi worker chưa xong; 304 không có body khi ETag khớp.",
+    errors:
+      "401 thiếu key; 403 sai project/scope; 404 file không READY hoặc chưa quét sạch; 415 không phải PNG/JPEG/WebP; 422 ảnh không thể xử lý; 429 quá tải; 503 storage chưa sẵn sàng.",
+    options: [
+      {
+        name: "projectId, fileId (path)",
+        required: "Có",
+        description: "UUID của project và file ảnh đã lưu sau upload.",
+      },
+      {
+        name: "Authorization (header)",
+        required: "Có",
+        description: "ApiKey <key> với scope files:read.",
+      },
+      {
+        name: "If-None-Match (header)",
+        required: "Không",
+        description: "ETag thumbnail đã lưu để nhận 304 khi ảnh không đổi.",
+      },
     ],
   },
 ];
@@ -156,19 +197,24 @@ export function curlExample(
     .replaceAll(":projectId", "${FILE_STORAGE_PROJECT_ID}")
     .replaceAll(":fileId", "${FILE_STORAGE_FILE_ID}");
   const isDownload = endpoint.path.endsWith("/download");
+  const isThumbnail = endpoint.path.endsWith("/thumbnail");
   const command =
     endpoint.method === "HEAD"
       ? `curl -I "${baseUrl}${path}"`
-      : isDownload
-        ? `curl -fL "${baseUrl}${path}"`
-        : `curl -i -X ${endpoint.method} "${baseUrl}${path}"`;
+      : isThumbnail
+        ? `curl -fL -D - "${baseUrl}${path}"`
+        : isDownload
+          ? `curl -fL "${baseUrl}${path}"`
+          : `curl -i -X ${endpoint.method} "${baseUrl}${path}"`;
   const lines = [
     command,
     '  -H "Authorization: ApiKey ${FILE_STORAGE_API_KEY}"',
   ];
   if (endpoint.method === "POST") lines.push('  -F "file=@./example.pdf"');
-  if (endpoint.method === "GET" && isDownload) {
-    lines.push("  --output example.pdf");
+  if (endpoint.method === "GET" && (isDownload || isThumbnail)) {
+    lines.push(
+      isThumbnail ? "  --output thumbnail.webp" : "  --output example.pdf",
+    );
   }
   return lines.join(" \\\n");
 }
