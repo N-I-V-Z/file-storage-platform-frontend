@@ -25,6 +25,7 @@ Read the key at runtime on the server. Keep it out of client bundles, source con
 | `files:write`   | `POST /projects/{projectId}/files`                   | Upload exactly one file.                             |
 | `files:read`    | `HEAD /projects/{projectId}/files/{fileId}/download` | Read file metadata and range headers without a body. |
 | `files:read`    | `GET /projects/{projectId}/files/{fileId}/download`  | Stream the private file or a byte range.             |
+| `files:read`    | `GET /projects/{projectId}/files/{fileId}/thumbnail` | Read a private 320 px WebP thumbnail.                |
 
 These are the complete API-key operations. Project management, file listing, folders, trash, share links, audit, admin, and account/session operations are outside this integration. Persist the file ID returned by upload in the integrating application's database; API keys cannot list files later.
 
@@ -63,7 +64,21 @@ curl -fL "$FILE_STORAGE_API_BASE_URL/projects/$FILE_STORAGE_PROJECT_ID/files/$FI
   --output example.pdf
 ```
 
-Use `HEAD` on the same URL to read `Content-Type`, `Content-Disposition`, `Content-Length`, `ETag`, and `Accept-Ranges`. Both HEAD and GET accept optional `Range` and `If-Range` headers. `Range` supports one interval in the forms `bytes=0-1023`, `bytes=1024-`, or `bytes=-1024`; multiple intervals are not supported. Send `If-Range` with the quoted `ETag` from a prior HEAD/GET. If it does not match, the server ignores `Range` and returns the full file (200). A valid range returns 206 with `Content-Range`; an invalid or unsatisfiable range returns 416 with `Content-Range: bytes */<size>`. HEAD has the same status and headers but no body. Stream GET's binary response to the destination; do not parse it as JSON or buffer large files entirely in memory.
+Use `HEAD` on the same URL to read `Content-Type`, `Content-Disposition`, `Content-Length`, `ETag`, and `Accept-Ranges`. Both HEAD and GET accept optional `Range`, `If-Range`, and `If-None-Match` headers. `Range` supports one interval in the forms `bytes=0-1023`, `bytes=1024-`, or `bytes=-1024`; multiple intervals are not supported. Send `If-Range` with the quoted `ETag` from a prior HEAD/GET. If it does not match, the server ignores `Range` and returns the full file (200). A valid range returns 206 with `Content-Range`; an invalid or unsatisfiable range returns 416 with `Content-Range: bytes */<size>`. Send `If-None-Match` with a previously saved ETag to receive 304 without a body when unchanged; this is evaluated before `Range`. HEAD has the same status and headers but no body. Stream GET's binary response to the destination; do not parse it as JSON or buffer large files entirely in memory.
+
+The response uses `Cache-Control: private, no-store`. Automatic browser HTTP caching is disabled. A 304 helps only if your server or client explicitly keeps a protected copy and its ETag; validate authorization on every revalidation.
+
+## Private image thumbnail
+
+For an uploaded PNG, JPEG, or WebP image, call `GET /projects/{projectId}/files/{fileId}/thumbnail` with an API key that has `files:read`. The response is `image/webp` with a maximum width and height of 320 pixels, preserving the aspect ratio without enlarging the source. The worker creates it after the malware scan and upload have completed. Do not expose the API key in browser JavaScript or an image URL.
+
+```bash
+curl -fL -D - "$FILE_STORAGE_API_BASE_URL/projects/$FILE_STORAGE_PROJECT_ID/files/$FILE_STORAGE_FILE_ID/thumbnail" \
+  -H "Authorization: ApiKey $FILE_STORAGE_API_KEY" \
+  --output thumbnail.webp
+```
+
+Check the HTTP status before using the output file: 200 contains WebP bytes; 202 has no body and `Retry-After: 2`, so retry after the indicated delay with a bounded attempt count; 304 has no body and means the thumbnail matches an `If-None-Match` ETag you supplied. A non-image file returns 415, an image the worker could not decode returns 422, and a missing, trashed, or unscanned file returns 404. The response remains `private, no-store`; store any retained copy only in your application's protected storage.
 
 ## Errors and completion
 
