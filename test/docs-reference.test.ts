@@ -16,11 +16,24 @@ const allowed = [
   "GET /projects/:projectId/files/:fileId/thumbnail",
 ];
 
+const requiredScopes = [
+  "projects:read",
+  "files:write",
+  "files:delete",
+  "files:delete",
+  "files:read",
+  "files:read",
+  "files:read",
+];
+
 describe("third-party API reference", () => {
   it("documents only operations protected by API-key scopes", () => {
     expect(
       integrationEndpoints.map(({ method, path }) => `${method} ${path}`),
     ).toEqual(allowed);
+    expect(integrationEndpoints.map(({ scope }) => scope)).toEqual(
+      requiredScopes,
+    );
     for (const endpoint of integrationEndpoints) {
       expect(endpoint.scope).toMatch(
         /^(projects:read|files:read|files:write|files:delete)$/,
@@ -42,6 +55,34 @@ describe("third-party API reference", () => {
       ]),
     );
     expect(upload?.input).not.toContain("X-Folder-Id (UUID)");
+    expect(upload?.result).toContain("201 JSON");
+    expect(upload?.errors).toContain("404 folder không tồn tại");
+    expect(
+      upload?.options?.find(({ name }) => name === "X-Folder-Name (header)")
+        ?.description,
+    ).toContain("Không tự tạo folder");
+    for (const endpoint of integrationEndpoints.filter(
+      ({ method }) => method === "DELETE",
+    )) {
+      expect(endpoint.result).toContain("204 không có body");
+    }
+    const download = integrationEndpoints.find(
+      ({ method, path }) => method === "GET" && path.endsWith("/download"),
+    );
+    expect(download?.result).toContain("200 binary");
+    expect(download?.result).toContain("206 binary");
+    expect(download?.result).toContain("304 không có body");
+    expect(download?.options?.map(({ name }) => name)).toEqual(
+      expect.arrayContaining([
+        "Range (header)",
+        "If-Range (header)",
+        "If-None-Match (header)",
+      ]),
+    );
+    const thumbnail = integrationEndpoints.find(({ path }) =>
+      path.endsWith("/thumbnail"),
+    );
+    expect(thumbnail?.result).toContain("202 không có body");
   });
 
   it("ships an English skill with the same limited API-key contract", () => {
@@ -64,6 +105,13 @@ describe("third-party API reference", () => {
       "GET /projects/{projectId}/files/{fileId}/thumbnail",
     );
     expect(skill).toContain("If-None-Match");
+    expect(skill).toContain("If-Range");
+    expect(skill).toContain("X-Content-SHA256");
+    expect(skill).toContain(
+      "HEAD /projects/{projectId}/files/{fileId}/download",
+    );
+    expect(skill).toContain("204");
+    expect(skill).toContain("202");
     expect(skill).not.toContain("/auth/");
     expect(skill).not.toContain("Authorization: Bearer");
   });
