@@ -110,10 +110,11 @@ export FILE_STORAGE_FILE_ID="<file-uuid>"`}
         <span className={uiStyles.eyebrow}>API REFERENCE / API KEY ONLY</span>
         <h2>Các thao tác dành cho ứng dụng bên thứ ba</h2>
         <p>
-          Upload nhận PNG, JPEG, WebP, PDF, MP4 và ZIP; giới hạn mặc định là 512
-          MiB mỗi tệp. Tệp chỉ được trả về khi đã vượt qua kiểm tra định dạng và
-          quét malware. Hệ thống hiện không cung cấp danh sách tệp qua API key,
-          vì vậy ứng dụng cần lưu file ID sau upload.
+          Upload nhận PNG, JPEG, WebP, PDF, MP4 và ZIP. Trên InstaBox Free, hãy
+          giới hạn tệp ở 30 MiB; toàn bộ multipart request phải dưới 32 MiB. Tệp
+          chỉ được trả về khi đã vượt qua kiểm tra định dạng và quét malware. Hệ
+          thống hiện không cung cấp danh sách tệp qua API key, vì vậy ứng dụng
+          cần lưu file ID sau upload.
         </p>
         <p>
           Nếu người dùng hủy thao tác trong ứng dụng của bạn, dùng key có quyền
