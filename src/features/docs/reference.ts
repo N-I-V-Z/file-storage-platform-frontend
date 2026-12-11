@@ -58,7 +58,7 @@ export const integrationEndpoints: IntegrationEndpoint[] = [
         name: "file (multipart)",
         required: "Có",
         description:
-          "Chính xác một tệp; PNG, JPEG, WebP, PDF, MP4 hoặc ZIP, mặc định tối đa 512 MiB.",
+          "Chính xác một tệp; PNG, JPEG, WebP, PDF, MP4 hoặc ZIP. Trên InstaBox Free, hãy giới hạn tệp ở 30 MiB; toàn bộ multipart request phải dưới 32 MiB.",
       },
       {
         name: "X-Folder-Name (header)",
