@@ -12,6 +12,18 @@ import { UploadPanel } from "../src/features/files/components/upload-panel";
 import { uploadFile } from "../src/features/files/api/upload.api";
 import { ApiError } from "../src/lib/http/api-client";
 import { folderKeys } from "../src/features/files/api/folders.keys";
+import { uploadResumableFile } from "../src/features/files/api/resumable-upload.api";
+
+vi.mock(
+  "../src/features/files/api/resumable-upload.api",
+  async (importOriginal) => {
+    const actual =
+      await importOriginal<
+        typeof import("../src/features/files/api/resumable-upload.api")
+      >();
+    return { ...actual, uploadResumableFile: vi.fn() };
+  },
+);
 
 vi.mock("../src/features/files/api/upload.api", async (importOriginal) => {
   const actual =
@@ -54,6 +66,7 @@ function setup(selectedFolderId = folderId) {
 describe("UploadPanel", () => {
   beforeEach(() => {
     vi.mocked(uploadFile).mockReset();
+    vi.mocked(uploadResumableFile).mockReset();
   });
   afterEach(() => {
     cleanup();
@@ -253,5 +266,49 @@ describe("UploadPanel", () => {
     fireEvent.click(screen.getByRole("button", { name: "Hủy note-3.pdf" }));
     expect(screen.getByText("Đã hủy tải lên.")).toBeInTheDocument();
     expect(uploadFile).toHaveBeenCalledTimes(2);
+  });
+
+  it("uses one-shot through 30 MiB and session upload above 30 MiB", async () => {
+    vi.mocked(uploadFile).mockResolvedValue({
+      id: "00000000-0000-4000-8000-000000000003",
+      projectId,
+      folderId,
+      originalName: "small.pdf",
+      contentType: "application/pdf",
+      sizeBytes: 30 * 1024 * 1024,
+      sha256: "a".repeat(64),
+      status: "ready",
+      createdAt: "2026-12-11T00:00:00.000Z",
+    });
+    vi.mocked(uploadResumableFile).mockResolvedValue({
+      id: "00000000-0000-4000-8000-000000000004",
+      fileId: "00000000-0000-4000-8000-000000000005",
+      state: "ready",
+      originalName: "large.pdf",
+      contentType: "application/pdf",
+      sizeBytes: 30 * 1024 * 1024 + 1,
+      offsetBytes: 30 * 1024 * 1024 + 1,
+      partSizeBytes: 4 * 1024 * 1024,
+      expiresAt: "2026-12-12T00:00:00.000Z",
+      parts: [],
+    });
+    setup();
+    const small = new File([new Uint8Array(30 * 1024 * 1024)], "small.pdf", {
+      type: "application/pdf",
+    });
+    const large = new File(
+      [new Uint8Array(30 * 1024 * 1024 + 1)],
+      "large.pdf",
+      { type: "application/pdf" },
+    );
+    fireEvent.change(screen.getByLabelText(/Tải tệp vào/), {
+      target: { files: [small, large] },
+    });
+    await waitFor(() => expect(uploadFile).toHaveBeenCalledOnce());
+    await waitFor(() => expect(uploadResumableFile).toHaveBeenCalledOnce());
+    expect(vi.mocked(uploadFile).mock.calls[0][1].name).toBe("small.pdf");
+    expect(vi.mocked(uploadResumableFile).mock.calls[0][1].name).toBe(
+      "large.pdf",
+    );
   });
 });
