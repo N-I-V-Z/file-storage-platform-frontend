@@ -126,7 +126,7 @@ export const integrationEndpoints: IntegrationEndpoint[] = [
     input:
       "projectId và sessionId là UUID; không có body. Gọi sau lỗi mạng trước khi gửi lại part, và sau khi complete trả 202.",
     result:
-      "200 JSON: data gồm state, offsetBytes, parts[{number,sizeBytes,sha256}], failureCode nếu failed và file metadata nếu ready. READY mới được lưu fileId.",
+      "200 JSON: data gồm state, offsetBytes, parts[{number,sizeBytes,sha256}], failureCode nếu failed và file metadata nếu ready. Ví dụ mã lỗi: SCAN_SIZE_LIMIT_EXCEEDED, SCAN_TIMEOUT, SCANNER_UNAVAILABLE, STORAGE_UNAVAILABLE hoặc FINALIZER_FAILED. Dùng sessionId để đối chiếu log worker; READY mới được lưu fileId.",
     errors:
       "401/403 key không hợp lệ; 404 session không tồn tại hoặc key khác tạo; 410 session upload hết hạn.",
     options: [
