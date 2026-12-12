@@ -19,21 +19,26 @@ Read the key at runtime on the server. Keep it out of client bundles, source con
 
 ## Supported API-key operations
 
-| Scope           | Method and path                                      | Purpose                                              |
-| --------------- | ---------------------------------------------------- | ---------------------------------------------------- |
-| `projects:read` | `GET /projects/{projectId}/key-access`               | Confirm access to the configured project.            |
-| `files:write`   | `POST /projects/{projectId}/files`                   | Upload exactly one file.                             |
-| `files:delete`  | `DELETE /projects/{projectId}/files/{fileId}`        | Move a file to trash.                                |
-| `files:delete`  | `DELETE /projects/{projectId}/trash/{fileId}`        | Permanently remove a trashed file and reclaim quota. |
-| `files:read`    | `HEAD /projects/{projectId}/files/{fileId}/download` | Read file metadata and range headers without a body. |
-| `files:read`    | `GET /projects/{projectId}/files/{fileId}/download`  | Stream the private file or a byte range.             |
-| `files:read`    | `GET /projects/{projectId}/files/{fileId}/thumbnail` | Read a private 320 px WebP thumbnail.                |
+| Scope           | Method and path                                                        | Purpose                                              |
+| --------------- | ---------------------------------------------------------------------- | ---------------------------------------------------- |
+| `projects:read` | `GET /projects/{projectId}/key-access`                                 | Confirm access to the configured project.            |
+| `files:write`   | `POST /projects/{projectId}/files`                                     | One-shot upload up to 30 MiB on InstaBox Free.       |
+| `files:write`   | `POST /projects/{projectId}/upload-sessions`                           | Reserve a resumable upload.                          |
+| `files:write`   | `GET /projects/{projectId}/upload-sessions/{sessionId}`                | Read the offset, acknowledged parts, and state.      |
+| `files:write`   | `PUT /projects/{projectId}/upload-sessions/{sessionId}/parts/{number}` | Send one raw part.                                   |
+| `files:write`   | `POST /projects/{projectId}/upload-sessions/{sessionId}/complete`      | Start verification and scanning.                     |
+| `files:write`   | `DELETE /projects/{projectId}/upload-sessions/{sessionId}`             | Cancel an unfinished session.                        |
+| `files:delete`  | `DELETE /projects/{projectId}/files/{fileId}`                          | Move a file to trash.                                |
+| `files:delete`  | `DELETE /projects/{projectId}/trash/{fileId}`                          | Permanently remove a trashed file and reclaim quota. |
+| `files:read`    | `HEAD /projects/{projectId}/files/{fileId}/download`                   | Read file metadata and range headers without a body. |
+| `files:read`    | `GET /projects/{projectId}/files/{fileId}/download`                    | Stream the private file or a byte range.             |
+| `files:read`    | `GET /projects/{projectId}/files/{fileId}/thumbnail`                   | Read a private 320 px WebP thumbnail.                |
 
 These are the complete API-key operations. Project management, file listing, trash listing/restoration, share links, audit, admin, and account/session operations are outside this integration. Persist the file ID returned by upload in the integrating application's database; API keys cannot list files later.
 
 ## Upload
 
-Send `multipart/form-data` with exactly one part named `file`. Let the HTTP client set the multipart boundary. Supported types are PNG, JPEG, WebP, PDF, MP4, and ZIP. The default per-file limit is 512 MiB; the server may configure a different limit.
+For one-shot upload, send `multipart/form-data` with exactly one part named `file`. Let the HTTP client set the multipart boundary. Supported types are PNG, JPEG, WebP, PDF, MP4, and ZIP. On InstaBox Free, keep the file at or below 30 MiB so the entire request fits under the 32 MiB public gateway limit. Use sessions for larger files, up to the configured 512 MiB total.
 
 | Input                         | Required | Meaning                                                                                                                                                                                                                                                                                                                                                                                                              |
 | ----------------------------- | -------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -57,6 +62,30 @@ The response also has `data.folderId`: the matching folder UUID when `X-Folder-N
 -H "X-Folder-Name: images" \
 -H "X-Content-SHA256: $FILE_SHA256"
 ```
+
+## Resumable upload (server-side only)
+
+Use the same project-scoped `files:write` API key for all five session routes. A different API key cannot access a session it did not create. Keep the key and session state in server-side secure storage; never expose the key to a browser. The session supports 1–536,870,912 bytes (512 MiB), expires 24 hours after creation unless completion starts, and reserves the declared size against project quota.
+
+1. `POST /projects/{projectId}/upload-sessions` with `Content-Type: application/json` and `{ "originalName": "archive.zip", "contentType": "application/zip", "sizeBytes": 52428800 }`. Optionally include `folderName` for an existing folder. HTTP 201 returns `data.id` (session ID), `data.fileId`, `state: "uploading"`, `offsetBytes: 0`, `partSizeBytes: 4194304`, `expiresAt`, and `parts: []`.
+2. Split the file into 4 MiB (4,194,304-byte) parts. A 50 MiB file has twelve full parts and a final 2 MiB part, numbered 0–12. Send one part at a time with `PUT /projects/{projectId}/upload-sessions/{sessionId}/parts/{number}`, `Content-Type: application/octet-stream`, exact `Content-Length`, and `X-Content-SHA256` containing the lowercase SHA-256 of that part. The body is raw bytes, **not** multipart. HTTP 204 has no body and `Upload-Offset` gives the next byte.
+3. If a part response is lost, call `GET /projects/{projectId}/upload-sessions/{sessionId}`. Compare `data.offsetBytes` and the relevant `data.parts[].sha256` with your local part before advancing. Never assume a failed request was not written. Do not send two parts concurrently to one session. A different-byte retry or out-of-order part returns 409.
+4. At `offsetBytes === sizeBytes`, `POST /projects/{projectId}/upload-sessions/{sessionId}/complete` with JSON `{}` or optional `{ "sha256": "<whole-file-sha256>" }`. HTTP 202 returns `data.state: "processing"` and `Retry-After: 2`; poll GET after that delay until `data.state` is `ready` or `failed`. READY includes `data.file` metadata; save `data.file.id`. `failed` includes stable `failureCode`. A repeat completion while processing is safe; a repeat after READY returns 200 with file metadata.
+5. If abandoned while still uploading, `DELETE /projects/{projectId}/upload-sessions/{sessionId}` returns 204 and releases temporary storage/quota. Completion/READY sessions cannot be canceled this way; use the separate `files:delete` cleanup routes for a READY file. Expired uploads return 410 with `UPLOAD_SESSION_EXPIRED`.
+
+Example request construction for the first part (the HTTP client sets `Content-Length` from the file):
+
+```bash
+head -c 4194304 ./archive.zip > ./part-0.bin
+FILE_STORAGE_PART_SHA256="$(sha256sum ./part-0.bin | cut -d ' ' -f 1)"
+curl -i -X PUT "$FILE_STORAGE_API_BASE_URL/projects/$FILE_STORAGE_PROJECT_ID/upload-sessions/$FILE_STORAGE_SESSION_ID/parts/0" \
+  -H "Authorization: ApiKey $FILE_STORAGE_API_KEY" \
+  -H "Content-Type: application/octet-stream" \
+  -H "X-Content-SHA256: $FILE_STORAGE_PART_SHA256" \
+  --data-binary @./part-0.bin
+```
+
+Application errors are JSON with `error.code`, `error.message`, and `X-Request-Id`. Errors generated by InstaBox before the request reaches the application may lack both. Retry transport failures with a bounded policy and query session state first.
 
 ## Download
 

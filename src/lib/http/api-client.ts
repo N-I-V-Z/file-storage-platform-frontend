@@ -78,7 +78,8 @@ export class ApiClient {
     token?: string | null,
   ): Promise<Response> {
     const headers = new Headers(init.headers);
-    if (init.body) headers.set("Content-Type", "application/json");
+    if (init.body && !headers.has("Content-Type"))
+      headers.set("Content-Type", "application/json");
     if (token) headers.set("Authorization", `Bearer ${token}`);
     return this.fetcher.call(globalThis, `${this.baseUrl}${path}`, {
       ...init,
@@ -203,6 +204,13 @@ export class ApiClient {
     if (!response.ok) {
       throw new ApiError(response.status, errorMessage(response.status));
     }
+    return response;
+  }
+
+  async requestRaw(path: string, init: RequestInit): Promise<Response> {
+    const response = await this.sendAuthenticated(path, init);
+    if (!response.ok)
+      throw new ApiError(response.status, errorMessage(response.status));
     return response;
   }
 

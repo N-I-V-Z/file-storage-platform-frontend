@@ -9,6 +9,11 @@ import {
 const allowed = [
   "GET /projects/:projectId/key-access",
   "POST /projects/:projectId/files",
+  "POST /projects/:projectId/upload-sessions",
+  "GET /projects/:projectId/upload-sessions/:sessionId",
+  "PUT /projects/:projectId/upload-sessions/:sessionId/parts/:number",
+  "POST /projects/:projectId/upload-sessions/:sessionId/complete",
+  "DELETE /projects/:projectId/upload-sessions/:sessionId",
   "DELETE /projects/:projectId/files/:fileId",
   "DELETE /projects/:projectId/trash/:fileId",
   "HEAD /projects/:projectId/files/:fileId/download",
@@ -18,6 +23,11 @@ const allowed = [
 
 const requiredScopes = [
   "projects:read",
+  "files:write",
+  "files:write",
+  "files:write",
+  "files:write",
+  "files:write",
   "files:write",
   "files:delete",
   "files:delete",
@@ -94,6 +104,10 @@ describe("third-party API reference", () => {
     expect(skill).toContain("FILE_STORAGE_API_KEY");
     expect(skill).toContain("GET /projects/{projectId}/key-access");
     expect(skill).toContain("POST /projects/{projectId}/files");
+    expect(skill).toContain(
+      "PUT /projects/{projectId}/upload-sessions/{sessionId}/parts/{number}",
+    );
+    expect(skill).toContain("4 MiB");
     expect(skill).toContain("DELETE /projects/{projectId}/files/{fileId}");
     expect(skill).toContain("DELETE /projects/{projectId}/trash/{fileId}");
     expect(skill).toContain("X-Folder-Name");
@@ -125,5 +139,24 @@ describe("third-party API reference", () => {
     expect(example).toContain("curl -fL");
     expect(example).toContain("--output example.pdf");
     expect(example).not.toContain("curl -i");
+  });
+
+  it("uses binary parts, JSON session bodies and multipart only for one-shot", () => {
+    const base = "https://api.example.com/api/v1";
+    const part = integrationEndpoints.find(
+      (endpoint) => endpoint.method === "PUT",
+    )!;
+    const create = integrationEndpoints.find((endpoint) =>
+      endpoint.path.endsWith("upload-sessions"),
+    )!;
+    const complete = integrationEndpoints.find((endpoint) =>
+      endpoint.path.endsWith("/complete"),
+    )!;
+    expect(curlExample(part, base)).toContain("--data-binary");
+    expect(curlExample(part, base)).toContain("FILE_STORAGE_SESSION_ID");
+    expect(curlExample(part, base)).toContain("X-Content-SHA256");
+    expect(curlExample(create, base)).toContain("application/json");
+    expect(curlExample(complete, base)).toContain("application/json");
+    expect(curlExample(part, base)).not.toContain(' -F "file=');
   });
 });

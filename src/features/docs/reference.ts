@@ -1,5 +1,5 @@
 export type IntegrationEndpoint = {
-  method: "GET" | "POST" | "HEAD" | "DELETE";
+  method: "GET" | "POST" | "PUT" | "HEAD" | "DELETE";
   path: string;
   title: string;
   scope: "projects:read" | "files:write" | "files:read" | "files:delete";
@@ -58,7 +58,7 @@ export const integrationEndpoints: IntegrationEndpoint[] = [
         name: "file (multipart)",
         required: "Có",
         description:
-          "Chính xác một tệp; PNG, JPEG, WebP, PDF, MP4 hoặc ZIP, mặc định tối đa 512 MiB.",
+          "Chính xác một tệp; PNG, JPEG, WebP, PDF, MP4 hoặc ZIP. Trên InstaBox Free, hãy giới hạn tệp ở 30 MiB; toàn bộ multipart request phải dưới 32 MiB.",
       },
       {
         name: "X-Folder-Name (header)",
@@ -71,6 +71,169 @@ export const integrationEndpoints: IntegrationEndpoint[] = [
         required: "Không",
         description:
           "64 ký tự hex thường; backend so sánh với SHA-256 thực tế của nội dung tệp và trả 400 nếu khác.",
+      },
+    ],
+  },
+  {
+    method: "POST",
+    path: "/projects/:projectId/upload-sessions",
+    title: "Tạo phiên upload file lớn",
+    scope: "files:write",
+    input:
+      "application/json: originalName, contentType, sizeBytes và folderName tùy chọn. Chỉ nhận file 1–512 MiB; folderName phải là folder đã tồn tại.",
+    result:
+      "201 JSON: data có id (sessionId), fileId, state=uploading, offsetBytes=0, partSizeBytes=4194304, expiresAt, originalName, contentType, sizeBytes và parts=[]. Lưu sessionId để tiếp tục sau mất kết nối.",
+    errors:
+      "400 input/MIME/tên sai; 401/403 key hoặc scope; 404 folder không tồn tại; 413 vượt quota hoặc 512 MiB; 429 quá nhiều session; 507 thiếu dung lượng.",
+    options: [
+      {
+        name: "Authorization (header)",
+        required: "Có",
+        description:
+          "ApiKey <key> có scope files:write; chỉ key tạo session hoặc chủ project được truy cập lại.",
+      },
+      {
+        name: "originalName (JSON)",
+        required: "Có",
+        description:
+          "Tên file 1–255 byte UTF-8, không có dấu phân cách đường dẫn hay ký tự điều khiển.",
+      },
+      {
+        name: "contentType (JSON)",
+        required: "Có",
+        description:
+          "image/png, image/jpeg, image/webp, application/pdf, video/mp4 hoặc application/zip.",
+      },
+      {
+        name: "sizeBytes (JSON)",
+        required: "Có",
+        description:
+          "Số nguyên 1–536870912; server giữ quota ngay khi tạo session.",
+      },
+      {
+        name: "folderName (JSON)",
+        required: "Không",
+        description:
+          "Tên folder đã tồn tại trong project; bỏ qua để file chưa phân loại.",
+      },
+    ],
+  },
+  {
+    method: "GET",
+    path: "/projects/:projectId/upload-sessions/:sessionId",
+    title: "Đọc offset và trạng thái phiên",
+    scope: "files:write",
+    input:
+      "projectId và sessionId là UUID; không có body. Gọi sau lỗi mạng trước khi gửi lại part, và sau khi complete trả 202.",
+    result:
+      "200 JSON: data gồm state, offsetBytes, parts[{number,sizeBytes,sha256}], failureCode nếu failed và file metadata nếu ready. READY mới được lưu fileId.",
+    errors:
+      "401/403 key không hợp lệ; 404 session không tồn tại hoặc key khác tạo; 410 session upload hết hạn.",
+    options: [
+      {
+        name: "sessionId (path)",
+        required: "Có",
+        description: "ID từ POST upload-sessions.",
+      },
+      {
+        name: "Authorization (header)",
+        required: "Có",
+        description: "Cùng key files:write đã tạo phiên.",
+      },
+    ],
+  },
+  {
+    method: "PUT",
+    path: "/projects/:projectId/upload-sessions/:sessionId/parts/:number",
+    title: "Gửi một phần file",
+    scope: "files:write",
+    input:
+      "Body raw application/octet-stream, không phải multipart. Gửi part theo thứ tự number bắt đầu từ 0; part thường đúng 4 MiB, part cuối ngắn hơn.",
+    result:
+      "204 không có body; header Upload-Offset là byte kế tiếp. Nếu mất phản hồi, GET session để so sánh offset và SHA-256 part đã xác nhận trước khi thử lại.",
+    errors:
+      "400 sai Content-Length/checksum; 401/403 key; 404 session; 409 sai thứ tự hoặc part khác nội dung; 413 part quá lớn; 429 quá tải; 507 thiếu đĩa.",
+    options: [
+      {
+        name: "sessionId, number (path)",
+        required: "Có",
+        description:
+          "Session UUID và chỉ số part 0–127; gửi tuần tự, tối đa một PUT đang chạy cho mỗi session.",
+      },
+      {
+        name: "Content-Type (header)",
+        required: "Có",
+        description: "application/octet-stream.",
+      },
+      {
+        name: "Content-Length (header)",
+        required: "Có",
+        description:
+          "Đúng số byte của part; không dùng Transfer-Encoding: chunked cho request này.",
+      },
+      {
+        name: "X-Content-SHA256 (header)",
+        required: "Có",
+        description: "SHA-256 của riêng part, 64 ký tự hex thường.",
+      },
+      {
+        name: "Authorization (header)",
+        required: "Có",
+        description: "Cùng key files:write đã tạo phiên.",
+      },
+    ],
+  },
+  {
+    method: "POST",
+    path: "/projects/:projectId/upload-sessions/:sessionId/complete",
+    title: "Hoàn tất và quét file",
+    scope: "files:write",
+    input:
+      'application/json với {} hoặc {sha256: "<64 hex>"} cho toàn file; chỉ gọi khi offsetBytes bằng sizeBytes.',
+    result:
+      "202 JSON: data={id,state:processing}, Retry-After: 2; poll GET session đến ready/failed. Gọi lại khi processing là an toàn; đã ready trả 200 metadata file.",
+    errors:
+      "400 checksum không hợp lệ; 401/403 key; 404 session; 409 thiếu part hoặc sai trạng thái; 503 finalizer tạm thời không sẵn sàng.",
+    options: [
+      {
+        name: "sessionId (path)",
+        required: "Có",
+        description: "Session UUID đã nhận đủ part.",
+      },
+      {
+        name: "sha256 (JSON)",
+        required: "Không",
+        description:
+          "SHA-256 toàn file 64 hex thường, được đối chiếu trong worker.",
+      },
+      {
+        name: "Authorization (header)",
+        required: "Có",
+        description: "Cùng key files:write đã tạo phiên.",
+      },
+    ],
+  },
+  {
+    method: "DELETE",
+    path: "/projects/:projectId/upload-sessions/:sessionId",
+    title: "Hủy phiên chưa hoàn tất",
+    scope: "files:write",
+    input:
+      "Không có body. Dùng khi người dùng bỏ upload khi state còn uploading; session đã processing/ready không hủy được.",
+    result:
+      "204 không có body; hủy lặp lại vẫn 204. File tạm và quota được dọn; session giữ trạng thái canceled để đối chiếu.",
+    errors:
+      "401/403 key; 404 session; 409 session đang có PUT, đã processing hoặc ready.",
+    options: [
+      {
+        name: "sessionId (path)",
+        required: "Có",
+        description: "Session UUID cần hủy.",
+      },
+      {
+        name: "Authorization (header)",
+        required: "Có",
+        description: "Cùng key files:write đã tạo phiên.",
       },
     ],
   },
@@ -243,7 +406,9 @@ export function curlExample(
 ): string {
   const path = endpoint.path
     .replaceAll(":projectId", "${FILE_STORAGE_PROJECT_ID}")
-    .replaceAll(":fileId", "${FILE_STORAGE_FILE_ID}");
+    .replaceAll(":fileId", "${FILE_STORAGE_FILE_ID}")
+    .replaceAll(":sessionId", "${FILE_STORAGE_SESSION_ID}")
+    .replaceAll(":number", "${FILE_STORAGE_PART_NUMBER}");
   const isDownload = endpoint.path.endsWith("/download");
   const isThumbnail = endpoint.path.endsWith("/thumbnail");
   const command =
@@ -258,7 +423,21 @@ export function curlExample(
     command,
     '  -H "Authorization: ApiKey ${FILE_STORAGE_API_KEY}"',
   ];
-  if (endpoint.method === "POST") lines.push('  -F "file=@./example.pdf"');
+  if (endpoint.path === "/projects/:projectId/files")
+    lines.push('  -F "file=@./example.pdf"');
+  if (endpoint.path.endsWith("/upload-sessions"))
+    lines.push(
+      '  -H "Content-Type: application/json"',
+      '  --data "{\\"originalName\\":\\"example.pdf\\",\\"contentType\\":\\"application/pdf\\",\\"sizeBytes\\":52428800}"',
+    );
+  if (endpoint.path.endsWith("/complete"))
+    lines.push('  -H "Content-Type: application/json"', '  --data "{}"');
+  if (endpoint.method === "PUT")
+    lines.push(
+      '  -H "Content-Type: application/octet-stream"',
+      '  -H "X-Content-SHA256: ${FILE_STORAGE_PART_SHA256}"',
+      "  --data-binary @./part.bin",
+    );
   if (endpoint.method === "GET" && (isDownload || isThumbnail)) {
     lines.push(
       isThumbnail ? "  --output thumbnail.webp" : "  --output example.pdf",
