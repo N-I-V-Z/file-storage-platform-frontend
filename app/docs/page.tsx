@@ -102,8 +102,60 @@ export default function DocsPage() {
           label="Thiết lập biến môi trường cho ví dụ cURL (Bash)"
           code={`export FILE_STORAGE_PROJECT_ID="<project-uuid>"
 export FILE_STORAGE_API_KEY="<api-key>"
-export FILE_STORAGE_FILE_ID="<file-uuid>"`}
+export FILE_STORAGE_FILE_ID="<file-uuid>"
+export FILE_STORAGE_SESSION_ID="<session-uuid>"
+export FILE_STORAGE_PART_NUMBER=0
+export FILE_STORAGE_PART_SHA256="<sha256-of-part>"`}
         />
+      </section>
+
+      <section className={docsSectionClass} id="upload-file-lon">
+        <span className={uiStyles.eyebrow}>UPLOAD FILE LỚN / RESUME</span>
+        <h2>Gửi file lớn qua nhiều request</h2>
+        <p>
+          Ứng dụng bên thứ ba gọi API từ server của mình và giữ API key trong
+          môi trường bảo mật. Với tệp 50 MiB, tạo session bằng JSON, cắt tệp
+          thành 12 part 4 MiB và một part 2 MiB. Chỉ gửi một part mỗi lần cho
+          cùng session; đánh số từ 0. Cùng một key đã tạo session phải dùng cho
+          các bước tiếp theo.
+        </p>
+        <ol className="my-5 list-decimal space-y-3 pl-5 text-sm leading-7 text-slate-700">
+          <li>
+            Tạo session: gửi originalName, contentType, sizeBytes và folderName
+            nếu cần. Lưu data.id làm sessionId; quota được giữ trước.
+          </li>
+          <li>
+            PUT từng part raw với Content-Type application/octet-stream,
+            Content-Length chính xác và X-Content-SHA256 của riêng part. 204 trả
+            Upload-Offset.
+          </li>
+          <li>
+            Nếu mất phản hồi, GET session và so offsetBytes cùng SHA-256 trong
+            parts trước khi gửi tiếp. Đừng tự tăng offset khi chưa có xác nhận.
+          </li>
+          <li>
+            Khi offsetBytes bằng sizeBytes, POST complete với {} hoặc SHA-256
+            toàn tệp. 202 nghĩa là đang quét; chờ theo Retry-After rồi GET đến
+            state ready hoặc failed.
+          </li>
+          <li>
+            Lưu file.id khi ready. Nếu người dùng bỏ upload khi còn uploading,
+            DELETE session để trả quota.
+          </li>
+        </ol>
+        <CodeBlock
+          label="Ví dụ response khi tạo session"
+          code={`HTTP/1.1 201 Created
+X-Request-Id: 3c64e49b-0f9f-49c6-b40a-4add3bf26678
+{"success":true,"data":{"id":"00000000-0000-4000-8000-000000000010","fileId":"00000000-0000-4000-8000-000000000011","state":"uploading","originalName":"archive.zip","contentType":"application/zip","sizeBytes":52428800,"offsetBytes":0,"partSizeBytes":4194304,"expiresAt":"2026-12-12T00:00:00.000Z","parts":[]},"timestamp":"2026-12-11T00:00:00.000Z"}`}
+        />
+        <p>
+          Session upload hết hạn sau 24 giờ nếu chưa complete. GET trả 410 khi
+          hết hạn; state failed trả failureCode ổn định. Giới hạn mặc định 8
+          session hoạt động/project và 32 session toàn hệ thống. Lỗi do ứng dụng
+          trả JSON có error.code và X-Request-Id; lỗi do cổng HTTPS InstaBox tạo
+          trước khi request đến ứng dụng có thể không có cả hai.
+        </p>
       </section>
 
       <section className={docsSectionClass} id="endpoint">
@@ -111,10 +163,11 @@ export FILE_STORAGE_FILE_ID="<file-uuid>"`}
         <h2>Các thao tác dành cho ứng dụng bên thứ ba</h2>
         <p>
           Upload nhận PNG, JPEG, WebP, PDF, MP4 và ZIP. Trên InstaBox Free, hãy
-          giới hạn tệp ở 30 MiB; toàn bộ multipart request phải dưới 32 MiB. Tệp
-          chỉ được trả về khi đã vượt qua kiểm tra định dạng và quét malware. Hệ
-          thống hiện không cung cấp danh sách tệp qua API key, vì vậy ứng dụng
-          cần lưu file ID sau upload.
+          dùng multipart một request cho tệp tối đa 30 MiB và upload session cho
+          tệp lớn hơn, tối đa 512 MiB. Mỗi part là một request raw 4 MiB, dưới
+          giới hạn 32 MiB của cổng HTTPS. Tệp chỉ được trả về khi đã vượt qua
+          kiểm tra định dạng và quét malware. Hệ thống hiện không cung cấp danh
+          sách tệp qua API key, vì vậy ứng dụng cần lưu file ID sau upload.
         </p>
         <p>
           Nếu người dùng hủy thao tác trong ứng dụng của bạn, dùng key có quyền
@@ -196,7 +249,7 @@ export FILE_STORAGE_FILE_ID="<file-uuid>"`}
               label={`cURL · ${endpoint.title}`}
               code={curlExample(endpoint, baseUrl)}
             />
-            {endpoint.method === "POST" ? (
+            {endpoint.path === "/projects/:projectId/files" ? (
               <>
                 <p className="my-4 text-sm leading-7 text-slate-700">
                   Ví dụ chọn folder <code>images</code> đã tạo trong dashboard

@@ -5,13 +5,15 @@ import { uiStyles } from "@/src/components/ui/tailwind-styles";
 import { useQueryClient } from "@tanstack/react-query";
 import { useEffect, useRef, useState } from "react";
 import { projectKeys } from "@/src/features/projects/api/projects.keys";
-import { ApiError } from "@/src/lib/http/api-client";
+import { ApiError, apiClient } from "@/src/lib/http/api-client";
 import {
   uploadFile,
   validateLocalFile,
   type UploadFolder,
 } from "../api/upload.api";
 import { useFolders } from "../hooks/use-folders";
+import { ONE_SHOT_LIMIT } from "../api/resumable-upload.api";
+import { useResumableUpload } from "../hooks/use-resumable-upload";
 
 type UploadTask = {
   id: number;
@@ -19,9 +21,11 @@ type UploadTask = {
   progress: number;
   state: "queued" | "uploading" | "ready" | "failed" | "cancelled";
   message?: string;
+  sessionId?: string;
 };
 type PendingUpload = Pick<UploadTask, "id" | "file"> & {
   folder?: UploadFolder;
+  resumeId?: string;
 };
 const MAX_ACTIVE_UPLOADS = 2;
 
@@ -50,6 +54,7 @@ export function UploadPanel({
 }) {
   const queryClient = useQueryClient();
   const foldersQuery = useFolders(userId, projectId);
+  const resumable = useResumableUpload(userId, projectId);
   const [tasks, setTasks] = useState<UploadTask[]>([]);
   const [dragging, setDragging] = useState(false);
   const nextId = useRef(0);
@@ -70,6 +75,14 @@ export function UploadPanel({
       usageRefreshTimer.current = null;
     };
   }, []);
+  useEffect(
+    () =>
+      apiClient.onSessionLost(() => {
+        queue.current = [];
+        controllers.current.forEach((controller) => controller.abort());
+      }),
+    [],
+  );
 
   function update(id: number, patch: Partial<UploadTask>) {
     if (!mounted.current) return;
@@ -103,23 +116,35 @@ export function UploadPanel({
     }
   }
 
-  async function run({ id, file, folder }: PendingUpload) {
+  async function run({ id, file, folder, resumeId }: PendingUpload) {
     const controller = new AbortController();
     controllers.current.set(id, controller);
     update(id, { state: "uploading", progress: 0, message: undefined });
     startUsageRefresh();
     try {
-      await uploadFile(
-        projectId,
-        file,
-        folder,
-        controller.signal,
-        (loaded, total) => {
-          update(id, {
-            progress: Math.min(100, Math.round((loaded * 100) / total)),
-          });
-        },
-      );
+      const onProgress = (loaded: number, total: number) => {
+        update(id, {
+          progress: Math.min(100, Math.round((loaded * 100) / total)),
+        });
+      };
+      if (file.size <= ONE_SHOT_LIMIT) {
+        await uploadFile(
+          projectId,
+          file,
+          folder,
+          controller.signal,
+          onProgress,
+        );
+      } else {
+        await resumable.upload(
+          file,
+          folder,
+          controller.signal,
+          onProgress,
+          resumeId,
+          (sessionId) => update(id, { sessionId }),
+        );
+      }
       update(id, { state: "ready", progress: 100 });
       await Promise.all([
         queryClient.invalidateQueries({
@@ -146,7 +171,7 @@ export function UploadPanel({
     }
   }
 
-  function enqueue(id: number, file: File) {
+  function enqueue(id: number, file: File, resumeId?: string) {
     const validation = validateLocalFile(file);
     if (validation) {
       update(id, { state: "failed", message: validation });
@@ -168,17 +193,31 @@ export function UploadPanel({
       id,
       file,
       folder: folder ? { id: folder.id, name: folder.name } : undefined,
+      resumeId,
     });
     pump();
   }
 
   function cancel(id: number) {
+    const task = tasks.find((item) => item.id === id);
     const controller = controllers.current.get(id);
     if (controller) {
       controller.abort();
+      if (task?.sessionId)
+        void resumable.cancel(task.sessionId).catch(() =>
+          update(id, {
+            message: "Không thể hủy session trên máy chủ. Hãy thử lại.",
+          }),
+        );
       return;
     }
     queue.current = queue.current.filter((task) => task.id !== id);
+    if (task?.sessionId)
+      void resumable.cancel(task.sessionId).catch(() =>
+        update(id, {
+          message: "Không thể hủy session trên máy chủ. Hãy thử lại.",
+        }),
+      );
     update(id, { state: "cancelled", message: "Đã hủy tải lên." });
   }
 
@@ -276,6 +315,56 @@ export function UploadPanel({
             </li>
           ))}
         </ul>
+      ) : null}
+      {resumable.resumeIds.filter(
+        (id) => !tasks.some((task) => task.sessionId === id),
+      ).length ? (
+        <div className="mt-3 rounded-lg border border-blue-200 bg-blue-50 p-3 text-xs text-slate-700">
+          <p className="font-semibold text-slate-900">
+            Có phiên tải lên chưa hoàn tất
+          </p>
+          <p className="mt-1">
+            Chọn lại đúng tệp để kiểm tra và tiếp tục phần đã gửi.
+          </p>
+          {resumable.resumeIds
+            .filter((id) => !tasks.some((task) => task.sessionId === id))
+            .map((id) => (
+              <div key={id} className="mt-2 flex flex-wrap items-center gap-2">
+                <label className="cursor-pointer rounded-md border border-blue-300 bg-white px-3 py-1.5 font-medium text-blue-700 hover:bg-blue-100 focus-within:ring-2 focus-within:ring-blue-500">
+                  Chọn tệp để tiếp tục
+                  <input
+                    className="sr-only"
+                    type="file"
+                    accept="image/png,image/jpeg,image/webp,application/pdf,video/mp4,application/zip"
+                    onChange={(event) => {
+                      const file = event.target.files?.[0];
+                      if (!file) return;
+                      const taskId = ++nextId.current;
+                      setTasks((current) => [
+                        {
+                          id: taskId,
+                          file,
+                          progress: 0,
+                          state: "queued",
+                          sessionId: id,
+                        },
+                        ...current,
+                      ]);
+                      enqueue(taskId, file, id);
+                      event.target.value = "";
+                    }}
+                  />
+                </label>
+                <button
+                  type="button"
+                  className={uiStyles.textAction}
+                  onClick={() => void resumable.cancel(id)}
+                >
+                  Hủy phiên
+                </button>
+              </div>
+            ))}
+        </div>
       ) : null}
     </div>
   );
