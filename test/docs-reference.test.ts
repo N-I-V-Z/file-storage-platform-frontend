@@ -93,6 +93,12 @@ describe("third-party API reference", () => {
       path.endsWith("/thumbnail"),
     );
     expect(thumbnail?.result).toContain("202 không có body");
+    const sessionStatus = integrationEndpoints.find(
+      ({ method, path }) =>
+        method === "GET" && path.endsWith("upload-sessions/:sessionId"),
+    );
+    expect(sessionStatus?.result).toContain("SCAN_SIZE_LIMIT_EXCEEDED");
+    expect(sessionStatus?.result).toContain("sessionId");
   });
 
   it("ships an English skill with the same limited API-key contract", () => {
@@ -126,6 +132,7 @@ describe("third-party API reference", () => {
     );
     expect(skill).toContain("204");
     expect(skill).toContain("202");
+    expect(skill).toContain("SCAN_SIZE_LIMIT_EXCEEDED");
     expect(skill).not.toContain("/auth/");
     expect(skill).not.toContain("Authorization: Bearer");
   });
