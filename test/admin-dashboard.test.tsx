@@ -13,6 +13,7 @@ import {
   getAdminOverview,
   listAdminAuditEvents,
   listAdminProjects,
+  getAdminOperations,
 } from "../src/features/admin/api/admin.api";
 
 const replace = vi.fn();
@@ -22,6 +23,7 @@ vi.mock("../src/features/admin/api/admin.api", () => ({
   getAdminOverview: vi.fn(),
   listAdminProjects: vi.fn(),
   listAdminAuditEvents: vi.fn(),
+  getAdminOperations: vi.fn(),
 }));
 
 afterEach(() => {
@@ -30,6 +32,20 @@ afterEach(() => {
 });
 
 function showDashboard() {
+  vi.mocked(getAdminOperations).mockResolvedValue({
+    diskFreeBytes: "1000",
+    minDiskFreeBytes: "100",
+    temporaryBytes: "0",
+    temporaryFiles: 0,
+    temporaryTruncated: false,
+    activeUploads: 0,
+    activeDownloads: 0,
+    processRssBytes: "1000",
+    processUptimeSeconds: 100,
+    thumbnailWorker: "up",
+    thumbnailPendingOverFiveMinutes: 0,
+    thumbnailFailed: 0,
+  });
   const client = new QueryClient({
     defaultOptions: { queries: { retry: false } },
   });

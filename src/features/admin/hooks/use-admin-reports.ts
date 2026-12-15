@@ -6,7 +6,17 @@ import {
   getAdminOverview,
   listAdminAuditEvents,
   listAdminProjects,
+  getAdminOperations,
 } from "../api/admin.api";
+
+export function useAdminOperations(userId: string) {
+  return useQuery({
+    queryKey: adminKeys.operations(userId),
+    queryFn: () => getAdminOperations(),
+    refetchInterval: 30_000,
+    refetchIntervalInBackground: false,
+  });
+}
 
 export function useAdminOverview(userId: string, enabled: boolean) {
   return useQuery({
