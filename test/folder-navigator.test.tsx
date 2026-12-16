@@ -32,7 +32,7 @@ const folder = {
   updatedAt: "2026-11-20T00:00:00.000Z",
 };
 
-function setup(onSelect = vi.fn()) {
+function setup(onSelect = vi.fn(), selectedId?: string) {
   const client = new QueryClient({
     defaultOptions: { queries: { retry: false } },
   });
@@ -41,7 +41,7 @@ function setup(onSelect = vi.fn()) {
       <FolderNavigator
         userId="user-a"
         projectId={projectId}
-        selectedId={undefined}
+        selectedId={selectedId}
         onSelect={onSelect}
       />
     </QueryClientProvider>,
@@ -130,6 +130,27 @@ describe("FolderNavigator", () => {
     await waitFor(() =>
       expect(deleteFolder).toHaveBeenCalledWith(projectId, folder.id),
     );
+  });
+
+  it("keeps the selected folder after its row refreshes from the server", async () => {
+    const onSelect = vi.fn();
+    const renamed = { ...folder, name: "Assets" };
+    vi.mocked(renameFolder).mockResolvedValue(renamed);
+    vi.mocked(listFolders)
+      .mockResolvedValueOnce([folder])
+      .mockResolvedValue([renamed]);
+    setup(onSelect, folder.id);
+    fireEvent.click(
+      await screen.findByRole("button", { name: "Đổi tên Media" }),
+    );
+    fireEvent.change(screen.getByLabelText("Tên folder"), {
+      target: { value: "Assets" },
+    });
+    fireEvent.click(screen.getByRole("button", { name: "Lưu folder" }));
+    expect(
+      await screen.findByRole("button", { name: "Assets" }),
+    ).toHaveAttribute("aria-current", "page");
+    expect(onSelect).not.toHaveBeenCalled();
   });
 
   it("closes the delete dialog without deleting and restores focus", async () => {
