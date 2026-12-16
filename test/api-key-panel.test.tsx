@@ -82,6 +82,31 @@ describe("ApiKeyPanel", () => {
     expect(screen.queryByText(token)).not.toBeInTheDocument();
   });
 
+  it("clears copy feedback timer when a key row unmounts", async () => {
+    const writeText = vi.fn().mockResolvedValue(undefined);
+    Object.defineProperty(navigator, "clipboard", {
+      configurable: true,
+      value: { writeText },
+    });
+    const clearTimeout = vi.spyOn(window, "clearTimeout");
+    const setTimeout = vi.spyOn(window, "setTimeout");
+    vi.mocked(listApiKeys).mockResolvedValue([key]);
+    setup();
+    fireEvent.click(
+      await screen.findByRole("button", { name: "Sao chép ID khóa Reader" }),
+    );
+    await waitFor(() => expect(writeText).toHaveBeenCalledWith(keyId));
+    const timerCall = setTimeout.mock.calls.findIndex(
+      ([, delay]) => delay === 2000,
+    );
+    expect(timerCall).toBeGreaterThanOrEqual(0);
+    const timerId = setTimeout.mock.results[timerCall].value;
+    cleanup();
+    expect(clearTimeout).toHaveBeenCalledWith(timerId);
+    clearTimeout.mockRestore();
+    setTimeout.mockRestore();
+  });
+
   it("requires at least one scope before issuing a key", async () => {
     vi.mocked(listApiKeys).mockResolvedValue([]);
     setup();
