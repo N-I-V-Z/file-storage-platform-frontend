@@ -1,5 +1,9 @@
 import { describe, expect, it, vi } from "vitest";
-import { ApiClient, ApiUnavailableError } from "../src/lib/http/api-client";
+import {
+  ApiClient,
+  ApiError,
+  ApiUnavailableError,
+} from "../src/lib/http/api-client";
 
 const json = (status: number, body: unknown) =>
   new Response(JSON.stringify(body), {
@@ -14,6 +18,83 @@ const wrapped = (status: number, data: unknown) =>
   });
 
 describe("ApiClient", () => {
+  it.each([409, 422, 503])(
+    "keeps API error code, request ID and retry delay for status %i",
+    async (status) => {
+      const fetcher = vi.fn(
+        async () =>
+          new Response(
+            JSON.stringify({
+              success: false,
+              requestId: "74cdd0a3-e3e0-4528-a675-4527c2938025",
+              error: {
+                code: "UPLOAD_SESSION_FAILED",
+                message: "Failure",
+                details: [],
+              },
+            }),
+            {
+              status,
+              headers: {
+                "Content-Type": "application/json",
+                "Retry-After": "2",
+              },
+            },
+          ),
+      );
+      const client = new ApiClient(
+        "http://localhost/api/v1",
+        fetcher as typeof fetch,
+      );
+      await expect(
+        client.requestNoContent("/test", { method: "DELETE" }),
+      ).rejects.toMatchObject({
+        status,
+        code: "UPLOAD_SESSION_FAILED",
+        requestId: "74cdd0a3-e3e0-4528-a675-4527c2938025",
+        retryAfterSeconds: 2,
+      });
+    },
+  );
+
+  it("uses the gateway header when a 502 has no JSON envelope", async () => {
+    const fetcher = vi.fn(
+      async () =>
+        new Response("<html>bad gateway</html>", {
+          status: 502,
+          headers: { "X-Request-Id": "ab8d3c40-fb43-45b0-9fca-2c5cd9241ec1" },
+        }),
+    );
+    const client = new ApiClient(
+      "http://localhost/api/v1",
+      fetcher as typeof fetch,
+    );
+    try {
+      await client.requestRaw("/test", { method: "POST" });
+      throw new Error("Expected request to fail");
+    } catch (error) {
+      expect(error).toBeInstanceOf(ApiError);
+      expect(error).toMatchObject({
+        status: 502,
+        requestId: "ab8d3c40-fb43-45b0-9fca-2c5cd9241ec1",
+      });
+      expect((error as Error).message).not.toContain("<html>");
+    }
+  });
+
+  it("falls back safely for malformed JSON errors", async () => {
+    const client = new ApiClient(
+      "http://localhost/api/v1",
+      vi.fn(async () => new Response("{", { status: 502 })) as typeof fetch,
+    );
+    await expect(
+      client.requestRaw("/test", { method: "POST" }),
+    ).rejects.toMatchObject({
+      status: 502,
+      code: undefined,
+      requestId: undefined,
+    });
+  });
   it("calls browser fetch with the global receiver", async () => {
     const fetcher: typeof fetch = function (this: unknown): Promise<Response> {
       if (this !== globalThis) throw new TypeError("Illegal invocation");
@@ -149,9 +230,9 @@ describe("ApiClient", () => {
         const path = String(input);
         const token = new Headers(init?.headers).get("Authorization");
         if (path.endsWith("/auth/refresh"))
-          return json(200, { accessToken: "fresh" });
+          return wrapped(200, { accessToken: "fresh" });
         if (token === "Bearer stale") return json(401, {});
-        return json(200, { id: "u1", email: "a@example.com", role: "USER" });
+        return wrapped(200, { id: "u1", email: "a@example.com", role: "USER" });
       },
     );
     const client = new ApiClient(
@@ -213,7 +294,7 @@ describe("ApiClient", () => {
         const path = String(input);
         const token = new Headers(init?.headers).get("Authorization");
         if (path.endsWith("/auth/refresh"))
-          return json(200, { accessToken: "fresh" });
+          return wrapped(200, { accessToken: "fresh" });
         if (path.endsWith("/auth/logout") && token === "Bearer stale")
           return json(401, {});
         if (path.endsWith("/auth/logout") && token === "Bearer fresh")

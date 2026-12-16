@@ -19,12 +19,17 @@ const metadata = {
   createdAt: "2026-11-19T00:00:00.000Z",
 };
 const token = `fsp_${keyId}_${"A".repeat(43)}`;
+const wrapped = (data: unknown, status = 200) =>
+  Response.json(
+    { success: true, data, timestamp: "2026-11-19T00:00:00.000Z" },
+    { status },
+  );
 
 describe("API key contract", () => {
   it("loads metadata without a secret", async () => {
     const client = new ApiClient(
       "http://localhost/api/v1",
-      vi.fn(async () => Response.json([metadata])) as typeof fetch,
+      vi.fn(async () => wrapped([metadata])) as typeof fetch,
     );
     await expect(listApiKeys(projectId, client)).resolves.toEqual([metadata]);
   });
@@ -76,7 +81,7 @@ describe("API key contract", () => {
           scopes: ["files:read"],
           expiresAt: "2027-02-17T00:00:00.000Z",
         });
-        return Response.json({ ...metadata, token }, { status: 201 });
+        return wrapped({ ...metadata, token }, 201);
       },
     );
     const client = new ApiClient(
