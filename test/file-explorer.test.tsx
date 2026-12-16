@@ -202,6 +202,45 @@ describe("FileExplorer", () => {
     );
     expect(await screen.findByText("Chưa có tệp nào")).toBeInTheDocument();
   });
+
+  it("keeps filters and the confirmation visible when trashing fails", async () => {
+    vi.mocked(listFiles).mockResolvedValue({
+      items: [file],
+      page: 1,
+      pageSize: 20,
+      total: 1,
+    });
+    vi.mocked(moveToTrash).mockRejectedValue(new Error("offline"));
+    setup();
+    await screen.findByText("report.pdf");
+    fireEvent.change(screen.getByLabelText("Tìm tệp"), {
+      target: { value: "report" },
+    });
+    fireEvent.click(screen.getByRole("button", { name: "Áp dụng" }));
+    await waitFor(() =>
+      expect(vi.mocked(listFiles).mock.lastCall?.[1]).toEqual(
+        expect.objectContaining({ search: "report" }),
+      ),
+    );
+    await screen.findByText("report.pdf");
+    fireEvent.click(
+      screen.getByRole("button", { name: "Chuyển report.pdf vào thùng rác" }),
+    );
+    fireEvent.click(
+      screen.getByRole("button", { name: "Chuyển vào thùng rác" }),
+    );
+    expect(await screen.findByRole("alert")).toHaveTextContent(
+      "Không thể chuyển tệp vào thùng rác",
+    );
+    expect(
+      screen.getByRole("button", { name: "Chuyển vào thùng rác" }),
+    ).toBeInTheDocument();
+    expect(screen.getByLabelText("Tìm tệp")).toHaveValue("report");
+    expect(vi.mocked(listFiles).mock.lastCall?.[1]).toEqual(
+      expect.objectContaining({ search: "report" }),
+    );
+  });
+
   it("returns to page one after trashing the only file on the last page", async () => {
     vi.mocked(listFiles).mockImplementation(async (_id, options = {}) => {
       const moved = vi.mocked(moveToTrash).mock.calls.length > 0;
