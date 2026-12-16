@@ -176,7 +176,9 @@ describe("ApiKeyPanel", () => {
     fireEvent.click(screen.getByRole("button", { name: "Hủy thu hồi" }));
     expect(revokeApiKey).not.toHaveBeenCalled();
     await waitFor(() =>
-      expect(screen.getByRole("button", { name: "Thu hồi Reader" })).toHaveFocus(),
+      expect(
+        screen.getByRole("button", { name: "Thu hồi Reader" }),
+      ).toHaveFocus(),
     );
     fireEvent.click(screen.getByRole("button", { name: "Thu hồi Reader" }));
     fireEvent.click(screen.getByRole("button", { name: "Xác nhận thu hồi" }));
