@@ -38,6 +38,7 @@ export function ApiKeyRow({
   const [successMessage, setSuccessMessage] = useState("");
   const copyTimer = useRef<number | null>(null);
   const revokeTrigger = useRef<HTMLButtonElement>(null);
+  const wasConfirming = useRef(false);
   const successNotice = useRef<HTMLParagraphElement>(null);
   const status = keyStatus(key);
   const revokeMutation = useMutation({
@@ -53,6 +54,11 @@ export function ApiKeyRow({
   useEffect(() => {
     if (successMessage) successNotice.current?.focus();
   }, [successMessage]);
+
+  useEffect(() => {
+    if (wasConfirming.current && !confirming) revokeTrigger.current?.focus();
+    wasConfirming.current = confirming;
+  }, [confirming]);
 
   async function copyKeyId() {
     try {
@@ -179,7 +185,6 @@ export function ApiKeyRow({
               onClick={() => {
                 setConfirming(false);
                 setRevokeError("");
-                requestAnimationFrame(() => revokeTrigger.current?.focus());
               }}
             >
               Hủy thu hồi
