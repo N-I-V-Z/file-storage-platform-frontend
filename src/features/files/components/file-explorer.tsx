@@ -2,10 +2,8 @@
 
 import { uiStyles } from "@/src/components/ui/tailwind-styles";
 
-import { zodResolver } from "@hookform/resolvers/zod";
 import { useState } from "react";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
-import { useForm } from "react-hook-form";
 import { ApiError } from "@/src/lib/http/api-client";
 import { formatBytes } from "@/src/features/projects/usage-format";
 import { projectKeys } from "@/src/features/projects/api/projects.keys";
@@ -16,35 +14,16 @@ import { FolderNavigator } from "./folder-navigator";
 import { UploadPanel } from "./upload-panel";
 import { FilePreview } from "./file-preview";
 import { FileThumbnail } from "./file-thumbnail";
+import { FileFilterBar } from "./file-filter-bar";
 import { canPreview, saveDownload } from "../api/download.api";
 import type { StoredFile } from "../schemas/files.schemas";
 import { SharePanel } from "@/src/features/share-links/components/share-panel";
 import { fileStyles } from "./file-styles";
 import {
-  explorerFiltersSchema,
   fileListParamsSchema,
   type ExplorerFilters,
   type FileListParams,
 } from "../schemas/files.schemas";
-
-const CONTENT_TYPES = [
-  ["all", "Tất cả loại"],
-  ["image/png", "PNG"],
-  ["image/jpeg", "JPEG"],
-  ["image/webp", "WebP"],
-  ["application/pdf", "PDF"],
-  ["video/mp4", "MP4"],
-  ["application/zip", "ZIP"],
-] as const;
-
-const SORT_OPTIONS = [
-  ["newest", "Mới nhất"],
-  ["oldest", "Cũ nhất"],
-  ["name-asc", "Tên A–Z"],
-  ["name-desc", "Tên Z–A"],
-  ["size-asc", "Nhỏ nhất"],
-  ["size-desc", "Lớn nhất"],
-] as const;
 
 export function FileExplorer({
   userId,
@@ -66,14 +45,6 @@ export function FileExplorer({
   const filesQuery = useFiles(userId, projectId, params);
   const trashMutation = useMutation({
     mutationFn: (fileId: string) => moveToTrash(projectId, fileId),
-  });
-  const {
-    register,
-    handleSubmit,
-    formState: { errors },
-  } = useForm<ExplorerFilters>({
-    resolver: zodResolver(explorerFiltersSchema),
-    defaultValues: { search: "", contentType: "all", sort: "newest" },
   });
   const page = filesQuery.data;
   const totalPages = page
@@ -175,73 +146,7 @@ export function FileExplorer({
         folderId={params.folderId}
       />
 
-      <form
-        className="mt-[22px] grid grid-cols-1 items-end gap-2.5 rounded-[9px] border border-slate-200 bg-slate-50 p-4 min-[521px]:grid-cols-2 min-[981px]:grid-cols-[minmax(180px,1fr)_minmax(130px,170px)_minmax(130px,170px)_auto] max-[620px]:p-[14px]"
-        noValidate
-        onSubmit={handleSubmit(applyFilters)}
-      >
-        <div className="grid min-w-0 gap-[7px]">
-          <label htmlFor="file-search" className="text-xs font-bold">
-            Tìm tệp
-          </label>
-          <input
-            id="file-search"
-            className="h-[42px] w-full rounded-lg border border-slate-300 bg-white px-[11px] text-[13px] text-slate-900 aria-invalid:border-red-600"
-            type="search"
-            placeholder="Tên tệp"
-            aria-invalid={Boolean(errors.search)}
-            aria-describedby={errors.search ? "file-search-error" : undefined}
-            {...register("search")}
-          />
-          {errors.search ? (
-            <p
-              id="file-search-error"
-              role="alert"
-              className={uiStyles.fieldError}
-            >
-              {errors.search.message}
-            </p>
-          ) : null}
-        </div>
-        <div className="grid min-w-0 gap-[7px]">
-          <label htmlFor="file-type" className="text-xs font-bold">
-            Loại tệp
-          </label>
-          <select
-            id="file-type"
-            className="h-[42px] w-full rounded-lg border border-slate-300 bg-white px-[11px] text-[13px] text-slate-900"
-            {...register("contentType")}
-          >
-            {CONTENT_TYPES.map(([value, label]) => (
-              <option key={value} value={value}>
-                {label}
-              </option>
-            ))}
-          </select>
-        </div>
-        <div className="grid min-w-0 gap-[7px]">
-          <label htmlFor="file-sort" className="text-xs font-bold">
-            Sắp xếp
-          </label>
-          <select
-            id="file-sort"
-            className="h-[42px] w-full rounded-lg border border-slate-300 bg-white px-[11px] text-[13px] text-slate-900"
-            {...register("sort")}
-          >
-            {SORT_OPTIONS.map(([value, label]) => (
-              <option key={value} value={value}>
-                {label}
-              </option>
-            ))}
-          </select>
-        </div>
-        <button
-          type="submit"
-          className={`${uiStyles.buttonOutline} !min-h-[42px] !px-[14px]`}
-        >
-          Áp dụng
-        </button>
-      </form>
+      <FileFilterBar onApply={applyFilters} />
 
       <div className={fileStyles.results} aria-busy={filesQuery.isPending}>
         {filesQuery.isPending ? (
