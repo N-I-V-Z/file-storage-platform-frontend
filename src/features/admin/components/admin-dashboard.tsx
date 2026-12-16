@@ -26,6 +26,7 @@ import {
   useAdminProjects,
 } from "../hooks/use-admin-reports";
 import type { AuditEvent } from "@/src/features/audit/schemas/audit.schemas";
+import { AdminWorkerCard } from "./admin-worker-card";
 
 const sectionClass =
   "mt-7 rounded-[10px] border border-slate-200 bg-white p-[clamp(22px,3vw,32px)]";
@@ -125,6 +126,7 @@ function AdminReports({ userId }: { userId: string }) {
 
   return (
     <>
+      <AdminWorkerCard userId={userId} />
       <section
         className={sectionClass}
         aria-labelledby="admin-overview-heading"

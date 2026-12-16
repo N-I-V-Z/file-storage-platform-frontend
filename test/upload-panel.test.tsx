@@ -73,6 +73,25 @@ describe("UploadPanel", () => {
     vi.useRealTimers();
   });
 
+  it("shows a safe error code and request ID for a failed upload", async () => {
+    vi.mocked(uploadFile).mockRejectedValue(
+      new ApiError(
+        503,
+        "Service unavailable",
+        "SCAN_UNAVAILABLE",
+        "74cdd0a3-e3e0-4528-a675-4527c2938025",
+      ),
+    );
+    setup();
+    fireEvent.change(screen.getByLabelText(/Tải tệp vào/), {
+      target: { files: [sample] },
+    });
+    expect(await screen.findByText(/SCAN_UNAVAILABLE/)).toBeInTheDocument();
+    expect(
+      screen.getByText(/74cdd0a3-e3e0-4528-a675-4527c2938025/),
+    ).toBeInTheDocument();
+  });
+
   it("refreshes usage while an upload is active and after cancellation", async () => {
     vi.mocked(uploadFile).mockImplementation(
       (_id, _file, _folder, signal) =>

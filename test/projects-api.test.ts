@@ -11,6 +11,11 @@ const project = {
   createdAt: "2026-11-19T00:00:00.000Z",
   updatedAt: "2026-11-19T00:00:00.000Z",
 };
+const wrapped = (data: unknown, status = 200) =>
+  Response.json(
+    { success: true, data, timestamp: "2026-11-19T00:00:00.000Z" },
+    { status },
+  );
 
 describe("projects API", () => {
   it("loads owned projects with a bearer token", async () => {
@@ -20,7 +25,7 @@ describe("projects API", () => {
         expect(new Headers(init?.headers).get("Authorization")).toBe(
           "Bearer access",
         );
-        return Response.json([project]);
+        return wrapped([project]);
       },
     );
     const client = new ApiClient(
@@ -62,7 +67,7 @@ describe("projects API", () => {
       async (_input: RequestInfo | URL, init?: RequestInit) => {
         expect(init?.method).toBe("POST");
         expect(JSON.parse(String(init?.body))).toEqual({ name: "Media" });
-        return Response.json(project, { status: 201 });
+        return wrapped(project, 201);
       },
     );
     const client = new ApiClient(
