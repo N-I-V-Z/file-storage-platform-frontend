@@ -13,13 +13,50 @@ const successEnvelopeSchema = z.strictObject({
   meta: z.record(z.string(), z.unknown()).optional(),
 });
 
+const errorEnvelopeSchema = z.object({
+  success: z.literal(false),
+  requestId: z.string().optional(),
+  error: z.object({ code: z.string() }),
+});
+
 export class ApiError extends Error {
   constructor(
     public readonly status: number,
     message: string,
+    public readonly code?: string,
+    public readonly requestId?: string,
+    public readonly retryAfterSeconds?: number,
   ) {
     super(message);
   }
+}
+
+export async function parseApiError(response: Response): Promise<ApiError> {
+  let body: unknown;
+  try {
+    body = await response.json();
+  } catch {
+    body = null;
+  }
+  const parsed = errorEnvelopeSchema.safeParse(body);
+  const headerId = response.headers.get("X-Request-Id");
+  const candidate = parsed.success
+    ? (parsed.data.requestId ?? headerId)
+    : headerId;
+  const requestId =
+    candidate && /^[0-9a-f-]{36}$/i.test(candidate) ? candidate : undefined;
+  const rawDelay = response.headers.get("Retry-After");
+  const retryAfterSeconds =
+    rawDelay && /^\d+$/.test(rawDelay) && Number(rawDelay) <= 3600
+      ? Number(rawDelay)
+      : undefined;
+  return new ApiError(
+    response.status,
+    errorMessage(response.status),
+    parsed.success ? parsed.data.error.code : undefined,
+    requestId,
+    retryAfterSeconds,
+  );
 }
 
 export class ApiUnavailableError extends Error {
@@ -90,15 +127,12 @@ export class ApiClient {
   }
 
   private async parse<T>(response: Response, schema: z.ZodType<T>): Promise<T> {
-    if (!response.ok)
-      throw new ApiError(response.status, errorMessage(response.status));
+    if (!response.ok) throw await parseApiError(response);
     const body: unknown = await response.json();
-    const isEnvelope =
-      typeof body === "object" && body !== null && "success" in body;
-    const envelope = isEnvelope ? successEnvelopeSchema.safeParse(body) : null;
-    if (envelope && !envelope.success)
+    const envelope = successEnvelopeSchema.safeParse(body);
+    if (!envelope.success)
       throw new ApiError(502, "Máy chủ trả dữ liệu không hợp lệ.");
-    const result = schema.safeParse(envelope ? envelope.data.data : body);
+    const result = schema.safeParse(envelope.data.data);
     if (!result.success)
       throw new ApiError(502, "Máy chủ trả dữ liệu không hợp lệ.");
     return result.data;
@@ -195,22 +229,20 @@ export class ApiClient {
 
   async requestNoContent(path: string, init: RequestInit): Promise<void> {
     const response = await this.sendAuthenticated(path, init);
-    if (!response.ok)
-      throw new ApiError(response.status, errorMessage(response.status));
+    if (!response.ok) throw await parseApiError(response);
   }
 
   async requestBinary(path: string, init: RequestInit = {}): Promise<Response> {
     const response = await this.sendAuthenticated(path, init);
     if (!response.ok) {
-      throw new ApiError(response.status, errorMessage(response.status));
+      throw await parseApiError(response);
     }
     return response;
   }
 
   async requestRaw(path: string, init: RequestInit): Promise<Response> {
     const response = await this.sendAuthenticated(path, init);
-    if (!response.ok)
-      throw new ApiError(response.status, errorMessage(response.status));
+    if (!response.ok) throw await parseApiError(response);
     return response;
   }
 
@@ -236,7 +268,17 @@ export class ApiClient {
       };
       xhr.onload = () => {
         signal.removeEventListener("abort", abort);
-        resolve(new Response(xhr.responseText, { status: xhr.status }));
+        const responseHeaders = new Headers();
+        for (const name of ["X-Request-Id", "Retry-After"]) {
+          const value = xhr.getResponseHeader(name);
+          if (value) responseHeaders.set(name, value);
+        }
+        resolve(
+          new Response(xhr.responseText, {
+            status: xhr.status,
+            headers: responseHeaders,
+          }),
+        );
       };
       xhr.onerror = () => {
         signal.removeEventListener("abort", abort);
@@ -306,8 +348,7 @@ export class ApiClient {
         this.accessToken,
       );
     }
-    if (!response.ok)
-      throw new ApiError(response.status, errorMessage(response.status));
+    if (!response.ok) throw await parseApiError(response);
     this.clearSession();
   }
 }

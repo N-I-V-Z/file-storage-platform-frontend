@@ -17,6 +17,8 @@ const folder = {
   createdAt: "2026-11-20T00:00:00.000Z",
   updatedAt: "2026-11-20T00:00:00.000Z",
 };
+const wrapped = (data: unknown) =>
+  Response.json({ success: true, data, timestamp: "2026-11-20T00:00:00.000Z" });
 
 describe("folder API contract", () => {
   it("loads and validates project-scoped folders", async () => {
@@ -28,7 +30,7 @@ describe("folder API contract", () => {
         expect(new Headers(init?.headers).get("Authorization")).toBe(
           "Bearer access",
         );
-        return Response.json([folder]);
+        return wrapped([folder]);
       },
     );
     const client = new ApiClient(
@@ -47,7 +49,7 @@ describe("folder API contract", () => {
       async (_input: RequestInfo | URL, init?: RequestInit) => {
         if (init?.method === "DELETE")
           return new Response(null, { status: 204 });
-        return Response.json(folder);
+        return wrapped(folder);
       },
     );
     const client = new ApiClient(

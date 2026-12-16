@@ -13,6 +13,7 @@ class FakeXhr {
   status = 0;
   url = "";
   headers = new Map<string, string>();
+  responseHeaders = new Map<string, string>();
   sent: Document | XMLHttpRequestBodyInit | null = null;
 
   constructor() {
@@ -23,6 +24,9 @@ class FakeXhr {
   }
   setRequestHeader(name: string, value: string) {
     this.headers.set(name, value);
+  }
+  getResponseHeader(name: string) {
+    return this.responseHeaders.get(name) ?? null;
   }
   send(body: Document | XMLHttpRequestBodyInit | null) {
     this.sent = body;
@@ -41,6 +45,38 @@ describe("multipart transport", () => {
   afterEach(() => {
     vi.unstubAllGlobals();
     FakeXhr.instances = [];
+  });
+
+  it("preserves the request ID and code from a failed multipart upload", async () => {
+    vi.stubGlobal("XMLHttpRequest", FakeXhr);
+    const client = new ApiClient(
+      "http://localhost/api/v1",
+      vi.fn() as typeof fetch,
+    );
+    const promise = client.upload(
+      "/projects/p/files",
+      new FormData(),
+      z.object({ id: z.string() }),
+      { signal: new AbortController().signal, onProgress: vi.fn() },
+    );
+    const xhr = FakeXhr.instances[0];
+    xhr.responseHeaders.set(
+      "X-Request-Id",
+      "74cdd0a3-e3e0-4528-a675-4527c2938025",
+    );
+    xhr.respond(503, {
+      success: false,
+      error: {
+        code: "SCANNER_UNAVAILABLE",
+        message: "Unavailable",
+        details: [],
+      },
+    });
+    await expect(promise).rejects.toMatchObject({
+      status: 503,
+      code: "SCANNER_UNAVAILABLE",
+      requestId: "74cdd0a3-e3e0-4528-a675-4527c2938025",
+    });
   });
 
   it("keeps the bearer token in a header and emits upload progress", async () => {

@@ -12,6 +12,21 @@ export const adminOverviewSchema = z.strictObject({
   reservedBytes: bytes,
 });
 
+export const adminOperationsSchema = z.strictObject({
+  diskFreeBytes: bytes,
+  minDiskFreeBytes: bytes,
+  temporaryBytes: bytes,
+  temporaryFiles: z.number().int().nonnegative(),
+  temporaryTruncated: z.boolean(),
+  activeUploads: z.number().int().nonnegative(),
+  activeDownloads: z.number().int().nonnegative(),
+  processRssBytes: bytes,
+  processUptimeSeconds: z.number().int().nonnegative(),
+  thumbnailWorker: z.enum(["up", "down", "unknown"]),
+  thumbnailPendingOverFiveMinutes: z.number().int().nonnegative(),
+  thumbnailFailed: z.number().int().nonnegative(),
+});
+
 export const adminProjectSchema = z.strictObject({
   id: z.uuid(),
   ownerId: z.uuid(),

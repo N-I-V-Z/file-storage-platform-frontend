@@ -3,7 +3,12 @@ import {
   adminAuditPageSchema,
   adminOverviewSchema,
   adminProjectsPageSchema,
+  adminOperationsSchema,
 } from "../schemas/admin.schemas";
+
+export function getAdminOperations(client: ApiClient = apiClient) {
+  return client.request("/admin/operations", adminOperationsSchema);
+}
 
 export function getAdminOverview(client: ApiClient = apiClient) {
   return client.request("/admin/overview", adminOverviewSchema);

@@ -32,12 +32,18 @@ const MAX_ACTIVE_UPLOADS = 2;
 function errorMessage(error: unknown) {
   if (error instanceof DOMException && error.name === "AbortError")
     return "Đã hủy tải lên.";
-  if (error instanceof ApiError && error.status === 413)
-    return "Tệp hoặc project vượt hạn mức dung lượng.";
-  if (error instanceof ApiError && error.status === 507)
-    return "Ổ đĩa không đủ dung lượng.";
-  if (error instanceof ApiError && error.status === 429)
-    return "Hệ thống đang bận. Vui lòng thử lại.";
+  if (error instanceof ApiError) {
+    const message =
+      error.status === 413
+        ? "Tệp hoặc project vượt hạn mức dung lượng."
+        : error.status === 507
+          ? "Ổ đĩa không đủ dung lượng."
+          : error.status === 429
+            ? "Hệ thống đang bận. Vui lòng thử lại."
+            : error.message;
+    const details = [error.code, error.requestId].filter(Boolean).join(" · ");
+    return details ? `${message} (${details})` : message;
+  }
   return error instanceof Error
     ? error.message
     : "Tải lên thất bại. Vui lòng thử lại.";
