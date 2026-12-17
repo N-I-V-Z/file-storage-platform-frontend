@@ -35,20 +35,7 @@ export function WebhookPanel({
   const [editing, setEditing] = useState(false);
   const [confirmRevoke, setConfirmRevoke] = useState(false);
   const [error, setError] = useState("");
-  const configure = useMutation({
-    mutationFn: (values: CreateWebhookValues) =>
-      configureWebhook(projectId, values),
-    onSuccess: async (result) => {
-      setIssued(result);
-      setEditing(false);
-      await queryClient.invalidateQueries({
-        queryKey: webhookKeys.endpoint(userId, projectId),
-      });
-      await queryClient.invalidateQueries({
-        queryKey: webhookKeys.deliveries(userId, projectId),
-      });
-    },
-  });
+  const [configuring, setConfiguring] = useState(false);
   const revoke = useMutation({
     mutationFn: () => revokeWebhook(projectId),
     onSuccess: async () => {
@@ -65,14 +52,25 @@ export function WebhookPanel({
 
   async function submit(values: CreateWebhookValues) {
     setError("");
+    setConfiguring(true);
     try {
-      await configure.mutateAsync(values);
+      const result = await configureWebhook(projectId, values);
+      setIssued(result);
+      setEditing(false);
+      await queryClient.invalidateQueries({
+        queryKey: webhookKeys.endpoint(userId, projectId),
+      });
+      await queryClient.invalidateQueries({
+        queryKey: webhookKeys.deliveries(userId, projectId),
+      });
     } catch (cause) {
       setError(
         cause instanceof ApiError && cause.status === 400
           ? "URL phải là HTTPS công khai với hostname hợp lệ. Kiểm tra lại và thử lần nữa."
           : "Không thể lưu webhook. Vui lòng thử lại.",
       );
+    } finally {
+      setConfiguring(false);
     }
   }
 
@@ -194,7 +192,7 @@ export function WebhookPanel({
               ? { url: endpoint.data.url, events: endpoint.data.events }
               : { url: "", events: ["file.ready", "upload.failed"] }
           }
-          busy={configure.isPending}
+          busy={configuring}
           onSubmit={submit}
           onCancel={() => setEditing(false)}
         />

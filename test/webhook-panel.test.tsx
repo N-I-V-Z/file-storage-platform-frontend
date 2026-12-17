@@ -29,11 +29,12 @@ function show() {
   const client = new QueryClient({
     defaultOptions: { queries: { retry: false } },
   });
-  return render(
+  const view = render(
     <QueryClientProvider client={client}>
       <WebhookPanel userId="user-a" projectId={projectId} />
     </QueryClientProvider>,
   );
+  return { client, ...view };
 }
 
 describe("WebhookPanel", () => {
@@ -49,7 +50,7 @@ describe("WebhookPanel", () => {
       ...endpoint,
       secret: "whsec_test",
     });
-    show();
+    const { client } = show();
     fireEvent.click(
       await screen.findByRole("button", { name: "Thêm endpoint" }),
     );
@@ -69,6 +70,14 @@ describe("WebhookPanel", () => {
     await waitFor(() =>
       expect(screen.queryByLabelText("Secret webhook")).not.toBeInTheDocument(),
     );
+    expect(
+      JSON.stringify(
+        client
+          .getMutationCache()
+          .getAll()
+          .map((mutation) => mutation.state.data),
+      ),
+    ).not.toContain("whsec_test");
   });
 
   it("requires confirmation before revoking", async () => {
