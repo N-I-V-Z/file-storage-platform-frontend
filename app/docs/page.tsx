@@ -293,6 +293,67 @@ X-Request-Id: 3c64e49b-0f9f-49c6-b40a-4add3bf26678
         ))}
       </section>
 
+      <section className={docsSectionClass} id="webhook">
+        <span className={uiStyles.eyebrow}>TÍCH HỢP TÙY CHỌN</span>
+        <h2>Nhận kết quả qua webhook</h2>
+        <p>
+          Chủ project cấu hình một endpoint HTTPS trong tab Webhook của
+          dashboard. Chọn <code>file.ready</code> và/hoặc{" "}
+          <code>upload.failed</code>. Secret ký chỉ hiển thị một lần khi tạo
+          hoặc cấu hình lại endpoint; lưu nó ở server nhận. API key không thể
+          tạo, đọc hay thu hồi cấu hình webhook.
+        </p>
+        <p>
+          Nền tảng gửi <code>POST</code> JSON tới URL đã đăng ký. Hãy xác minh
+          <code> X-FSP-Signature</code> trước khi xử lý: tính HMAC-SHA256 trên
+          <strong> raw request body</strong> bằng secret, mã hóa hex rồi so sánh
+          theo thời gian hằng số với giá trị <code>sha256=&lt;hex&gt;</code>.
+          Header
+          <code> X-FSP-Event-Id</code> bằng <code>id</code> trong body; dùng ID
+          này để xử lý idempotent vì một sự kiện có thể được gửi lại.
+        </p>
+        <CodeBlock
+          label="Ví dụ payload file.ready"
+          code={`{
+  "id": "<event-uuid>",
+  "type": "file.ready",
+  "occurredAt": "2026-12-17T00:00:00.000Z",
+  "projectId": "<project-uuid>",
+  "fileId": "<file-uuid>",
+  "uploadSessionId": "<session-uuid>"
+}`}
+        />
+        <CodeBlock
+          label="Xác minh chữ ký trên server Node.js (raw body)"
+          code={`import { createHmac, timingSafeEqual } from "node:crypto";
+
+function verifyWebhook(rawBody, signatureHeader, secret) {
+  if (!/^sha256=[0-9a-f]{64}$/.test(signatureHeader ?? "")) return false;
+  const expected = createHmac("sha256", secret).update(rawBody).digest();
+  const received = Buffer.from(signatureHeader.slice(7), "hex");
+  return received.length === expected.length && timingSafeEqual(received, expected);
+}
+
+// rawBody phải là Buffer gốc trước JSON.parse.
+// Sau khi xác minh, lưu event.id với unique constraint để tránh xử lý trùng.`}
+        />
+        <p>
+          <code>uploadSessionId</code> chỉ có với upload theo session. Sự kiện
+          <code> file.ready</code> cũng có thể đến từ upload một request. Body
+          không chứa tên file, đường dẫn, token hay API key. Với
+          <code> upload.failed</code>, dùng <code>uploadSessionId</code> để GET
+          trạng thái session bằng API key và đọc <code>failureCode</code>.
+        </p>
+        <p>
+          Trả mã <code>2xx</code> nhanh sau khi đã xác minh và ghi nhận event
+          ID. Lỗi mạng, timeout 5 giây và mọi status khác 2xx được thử lại sau 1
+          phút, 5 phút, 30 phút rồi 2 giờ; tối đa 5 lần hoặc 24 giờ. Redirect
+          không được theo. Dashboard hiển thị 20 lần gửi gần nhất và trạng thái
+          <code> Thất bại vĩnh viễn</code> khi hết lượt. Polling trạng thái
+          session vẫn là cách đối soát khi webhook bị trễ hoặc thất bại.
+        </p>
+      </section>
+
       <section className={docsSectionClass} id="phan-hoi">
         <span className={uiStyles.eyebrow}>RESPONSE & XỬ LÝ LỖI</span>
         <h2>Đọc phản hồi đúng định dạng</h2>
