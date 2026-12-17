@@ -23,6 +23,7 @@ export function DocsShell({ children }: { children: ReactNode }) {
               ["#bat-dau", "Bắt đầu"],
               ["#upload-file-lon", "Upload file lớn"],
               ["#endpoint", "Endpoint API key"],
+              ["#webhook", "Webhook"],
               ["#phan-hoi", "Phản hồi và lỗi"],
               ["#ai-skill", "Tải AI skill"],
             ].map(([href, label]) => (

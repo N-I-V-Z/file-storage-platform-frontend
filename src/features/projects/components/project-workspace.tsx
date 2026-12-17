@@ -14,6 +14,7 @@ import { ApiKeyPanel } from "@/src/features/api-keys/components/api-key-panel";
 import { FileExplorer } from "@/src/features/files/components/file-explorer";
 import { TrashPanel } from "@/src/features/files/components/trash-panel";
 import { AuditPanel } from "@/src/features/audit/components/audit-panel";
+import { WebhookPanel } from "@/src/features/webhooks/components/webhook-panel";
 import { createProject } from "../api/projects.api";
 import { projectKeys } from "../api/projects.keys";
 import { useProjects } from "../hooks/use-projects";
@@ -31,6 +32,7 @@ const projectTabs = [
   { id: "trash", label: "Thùng rác" },
   { id: "keys", label: "API key" },
   { id: "audit", label: "Hoạt động" },
+  { id: "webhooks", label: "Webhook" },
 ] as const;
 type ProjectTab = (typeof projectTabs)[number]["id"];
 
@@ -51,6 +53,7 @@ export function ProjectWorkspace({ userId }: { userId: string }) {
     trash: null,
     keys: null,
     audit: null,
+    webhooks: null,
   });
   const {
     register,
@@ -377,6 +380,13 @@ export function ProjectWorkspace({ userId }: { userId: string }) {
               {activeTab === "audit" && (
                 <AuditPanel
                   key={`audit-${selected.id}`}
+                  userId={userId}
+                  projectId={selected.id}
+                />
+              )}
+              {activeTab === "webhooks" && (
+                <WebhookPanel
+                  key={selected.id}
                   userId={userId}
                   projectId={selected.id}
                 />
